@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Удалить транзакцию</title>
+  <link rel="stylesheet" href="{% static 'tracker/styles.css' %}">
+</head>
+<body class="main-bg">
+  <div class="container hero">
+    <div class="hero__inner">
+      <div class="hero__left">
+        <h1 class="hero__title">Удалить транзакцию</h1>
+        <p>
+          Вы уверены, что хотите удалить транзакцию
+          <strong>{{ transaction.amount }} ₽ ({{ transaction.get_type_display }})</strong>?
+        </p>
+        <form method="post" style="margin-top:16px;">
+          {% csrf_token %}
+          <button type="submit" class="hero__btn">Удалить</button>
+          <a href="{% url 'transaction_list' %}" class="nav__item">Отмена</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

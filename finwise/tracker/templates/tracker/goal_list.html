@@ -1,0 +1,175 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}FinWise – Цели{% endblock %}
+{% block nav_goals %}nav__item--login{% endblock %}
+
+{% block content %}
+<section class="dashboard main-wrapper">
+  <div class="container">
+
+    <div class="dashboard__header">
+      <h1 class="dashboard__title">Цели</h1>
+
+      <button type="button"
+              class="btn btn--primary btn--with-icon"
+              data-modal-open="goal-modal"
+              data-goal-mode="create">
+        <span class="btn__icon">+</span>
+        <span>Поставить цель</span>
+      </button>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div class="dashboard__period-switch">
+        <a href="?status=active"
+           class="pill {% if status != 'done' %}pill--active{% endif %}">
+          Активные
+        </a>
+        <a href="?status=done"
+           class="pill {% if status == 'done' %}pill--active{% endif %}">
+          Завершённые
+        </a>
+      </div>
+    </div>
+
+    <div class="dashboard__grid" style="grid-template-columns: minmax(0,1fr);">
+      <div class="dashboard__col-large">
+
+        <div class="accounts-grid">
+          {% for goal, percent in goals_with_percent %}
+            <div class="card glassmorphism"
+                 style="padding:18px 18px 14px;
+                        {% if goal.is_done %}opacity:0.7;{% endif %}">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:12px;">
+                  <div>
+                    <h3 style="font-size:16px; font-weight:600;">{{ goal.name }}</h3>
+                    {% if goal.deadline %}
+                      <p class="goals__deadline">
+                        до {{ goal.deadline|date:"d.m.Y" }}
+                      </p>
+                    {% endif %}
+                  </div>
+
+                  {% if goal.is_done %}
+                    <span class="tag" style="background:#1e3a5f; color:#bfdbfe;">
+                      Выполнена
+                    </span>
+                  {% elif goal.deadline and goal.deadline < today and percent < 100 %}
+                    <span class="tag" style="background:#7f1d1d; color:#fecaca;">
+                      Просрочена
+                    </span>
+                  {% else %}
+                    <span class="tag" style="background:#14532d; color:#bbf7d0;">
+                      Активна
+                    </span>
+                  {% endif %}
+                </div>
+
+                <div class="goals__bar">
+                  <div class="goals__bar-fill"
+                       style="width: {{ percent }}%;
+                              {% if goal.is_done %}background:#3b82f6;
+                              {% elif goal.deadline and goal.deadline < today and percent < 100 %}background:#ef4444;
+                              {% else %}background:#22c55e;{% endif %}">
+                  </div>
+                </div>
+
+                <div class="goals__footer">
+                  <span>
+                    {{ goal.current_amount }} / {{ goal.target_amount }} ₽
+                  </span>
+                  <span>{{ percent }}%</span>
+                </div>
+              </div>
+
+              <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <form method="post" action="{% url 'goal_topup' goal.id %}"
+                      style="display:flex; gap:6px; align-items:center;">
+                  {% csrf_token %}
+                  <input type="number"
+                        name="amount"
+                        step="0.01"
+                        min="0"
+                        placeholder="0.00"
+                        style="width:90px; padding:4px 6px; border-radius:8px; border:1px solid #333; background:#141515; color:#fff; font-size:12px;">
+                  <button type="submit"
+                          class="btn btn--ghost btn--with-icon"
+                          style="padding:6px 10px; font-size:12px;">
+                    <span class="btn__icon">+</span>
+                    <span>Пополнить</span>
+                  </button>
+                </form>
+                {% if blocked_goal_id == goal.id %}
+                  <div style="margin-top:4px;
+                              padding:4px 8px;
+                              font-size:11px;
+                              border-radius:6px;
+                              background:rgba(127,29,29,0.5);
+                              color:#fecaca;">
+                    Эта цель уже выполнена, пополнять её нельзя.
+                  </div>
+                {% endif %}
+
+
+                <div style="display:flex; gap:6px;">
+                  <button type="button"
+                          class="btn btn--ghost"
+                          style="padding:6px 10px; font-size:12px;"
+                          data-modal-open="goal-modal"
+                          data-goal-mode="edit"
+                          data-goal-id="{{ goal.id }}"
+                          data-goal-name="{{ goal.name }}"
+                          data-goal-target="{{ goal.target_amount }}"
+                          data-goal-current="{{ goal.current_amount }}"
+                          data-goal-deadline="{{ goal.deadline|date:'Y-m-d' }}"
+                          data-goal-update-url="{% url 'goal_edit' goal.id %}">
+                    ред.
+                  </button>
+      
+                  {% if not goal.is_done %}
+                    <form method="post" action="{% url 'goal_mark_done' goal.id %}">
+                      {% csrf_token %}
+                      <button type="submit"
+                              class="btn btn--ghost"
+                              style="padding:6px 10px; font-size:12px;">
+                        ✓
+                      </button>
+                    </form>
+                  {% else %}
+                    <button type="button"
+                            class="btn btn--ghost"
+                            style="padding:6px 10px; font-size:12px; cursor:not-allowed; opacity:0.7;">
+                      ✔
+                    </button>
+                  {% endif %}
+
+                  <form method="post" action="{% url 'goal_delete' goal.id %}">
+                    {% csrf_token %}
+                    <button type="button"
+                            class="btn"
+                            style="padding:6px 10px; font-size:12px; background:#3a2525; color:#ffdede;"
+                            data-delete-url="{% url 'goal_delete' goal.id %}"
+                            data-modal-open="goal-confirm-delete-modal">
+                      ×
+                    </button>
+                  </form>
+              
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="card glassmorphism">
+              <p class="card__muted">
+                Целей пока нет. Нажми «Поставить цель», чтобы создать первую.
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

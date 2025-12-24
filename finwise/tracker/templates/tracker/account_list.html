@@ -1,0 +1,107 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}FinWise – Счета{% endblock %}
+{% block nav_accounts %}nav__item--login{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+
+    <div class="dashboard__header">
+      <h1 class="hero__subtitle">Счета</h1>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button type="button"
+                class="btn btn--ghost btn--with-icon"
+                data-modal-open="transfer-modal">
+          <span class="btn__icon">⇄</span>
+          Перевод между счетами
+        </button>
+
+
+        <button type="button"
+                class="btn btn--primary btn--with-icon"
+                data-modal-open="account-modal"
+                data-account-mode="create">
+          <span class="btn__icon">+</span>
+          Создать счёт
+        </button>
+      </div>
+    </div>
+
+    <div class="accounts-grid">
+      {% for acc in accounts %}
+        <div class="glassmorphism accounts-card {% if not acc.is_active %}opacity-60{% endif %}">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div>
+                <div class="accounts__name">{{ acc.name }}</div>
+                <div class="table__muted" style="font-size:12px;">
+                  {{ acc.get_type_display }}
+                </div>
+              </div>
+              <div class="accounts__status {% if acc.is_active %}accounts__status--active{% else %}accounts__status--inactive{% endif %}">
+                {% if acc.is_active %}● Активен{% else %}● Скрыт{% endif %}
+              </div>
+            </div>
+
+            <div class="accounts__balance" style="font-size:22px; margin-top:10px;">
+              {{ acc.balance }} ₽
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button"
+                    class="btn btn--ghost"
+                    style="padding:6px 10px; font-size:12px;"
+                    data-modal-open="account-modal"
+                    data-account-mode="edit"
+                    data-account-id="{{ acc.id }}"
+                    data-account-name="{{ acc.name }}"
+                    data-account-type="{{ acc.type }}"
+                    data-account-balance="{{ acc.balance }}"
+                    data-account-is-active="{{ acc.is_active|yesno:'true,false' }}"
+                    data-account-update-url="{% url 'account_edit' acc.id %}">
+              ред.
+            </button>
+
+            <form method="post" action="{% url 'account_toggle' acc.id %}">
+              {% csrf_token %}
+              <button type="submit"
+                      class="btn btn--ghost"
+                      style="padding:6px 10px; font-size:12px;">
+                {% if acc.is_active %}Скрыть{% else %}Показать{% endif %}
+              </button>
+            </form>
+
+            <form method="post" action="{% url 'account_delete' acc.id %}">
+              {% csrf_token %}
+              <button type="button"
+                      class="btn"
+                      style="padding:6px 10px; font-size:12px; background:#3a2525; color:#ffdede;"
+                      data-delete-url="{% url 'account_delete' acc.id %}"
+                      data-modal-open="account-confirm-delete-modal">
+                ×
+              </button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <div class="card card--wide">
+          <p class="card__muted">Счётов пока нет. Создай первый счёт, чтобы начать учёт.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="card glassmorphism" style="margin-top:24px;">
+      <div class="card__header">
+        <h2 class="card__title">Итоговый баланс (активные счета)</h2>
+      </div>
+      <div class="card__balance-value" style="padding-left: 20px;">
+        {{ total_balance }} ₽
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

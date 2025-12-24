@@ -1,0 +1,210 @@
+{% load static %}
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinWise</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'tracker/styles.css' %}">
+</head>
+
+<body class="{% block body_class %}landing-page{% endblock %}">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">FinWise</div>
+      <nav class="nav">
+        <a href="#" class="nav__item" id="btn-register">Зарегистрироваться</a>
+        <a href="#" class="nav__item nav__item--login" id="btn-login">Войти</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hero">
+    <div class="container hero__inner">
+
+      <div class="hero__left">
+        <h1 class="hero__title">
+          Добро пожаловать в FinWise —<br>
+          прозрачный контроль твоих финансов
+        </h1>
+
+        <ul class="features">
+          <li class="feature">
+            <img src="{% static 'tracker/icons/icon_coins.png' %}" class="feature__icon" alt="">
+            <p>Ваши траты и доходы — наглядно, безопасно, красиво.</p>
+          </li>
+          <li class="feature">
+            <img src="{% static 'tracker/icons/icon_graph-and-arrow.png' %}" class="feature__icon" alt="">
+            <p>Гибкие цели и отчёты помогают видеть прогресс и мотивируют копить.</p>
+          </li>
+          <li class="feature">
+            <img src="{% static 'tracker/icons/icon_graph.png' %}" class="feature__icon" alt="">
+            <p>Мгновенный анализ: все счета и категории под рукой во всех цветах вашей жизни.</p>
+          </li>
+          <li class="feature">
+            <img src="{% static 'tracker/icons/icon_stars.png' %}" class="feature__icon" alt="">
+            <p>Умный дизайн: чистый, воздушный, не отвлекает от главного — ваших достижений.</p>
+          </li>
+        </ul>
+
+        <!-- <img src="{% static 'tracker/img/green_coin.png' %}" class="hero__image--dollar" alt=""> -->
+      </div>
+
+      <div class="hero__card">
+        <div class="tags">
+          <span class="tag">просто</span>
+          <span class="tag">бесплатно</span>
+          <span class="tag">стильно</span>
+        </div>
+
+        <h2 class="hero__card-title">Управляй<br> финансами<br> красиво</h2>
+
+        <div class="hero__imgs">
+          <img src="{% static 'tracker/img/pc1.png' %}" class="hero__img" alt="">
+          <img src="{% static 'tracker/img/pc2.png' %}" class="hero__img" alt="">
+          <img src="{% static 'tracker/img/pc3.png' %}" class="hero__img" alt="">
+        </div>
+
+        <p class="hero__card-text">Финансовый трекер для тех, кто ценит удобство, дизайн и уверенность в завтрашнем дне.</p>
+
+        <a href="#" class="hero__btn" id="btn-start">Начать бесплатно →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__left">
+        <div class="footer__logo">FinWise</div>
+        <div class="footer__text">Финансовая осознанность начинается здесь</div>
+      </div>
+
+      <div class="footer__socials">
+        <a href="#"><img src="{% static 'tracker/icons/icon_tg.png' %}" alt=""></a>
+        <a href="#"><img src="{% static 'tracker/icons/icon_phone.png' %}" alt=""></a>
+        <a href="#"><img src="{% static 'tracker/icons/icon_email.png' %}" alt=""></a>
+      </div>
+    </div>
+
+    <div class="footer__copy">© 2025 Made by Tuynyakina</div>
+  </footer>
+
+    <div class="modal" id="auth-modal">
+    <div class="modal__backdrop" id="modal-backdrop"></div>
+
+    <div class="modal__window">
+        <button class="modal__close" id="modal-close">&times;</button>
+
+        <div class="modal__tabs">
+        <button class="modal__tab modal__tab--active" id="tab-register">Регистрация</button>
+        <button class="modal__tab" id="tab-login">Вход</button>
+        </div>
+
+        <div class="modal__content">
+            {% if messages %}
+              {% for message in messages %}
+                {% with text=message|stringformat:"s" %}
+                  {% if text|slice:":5" == "goal:" and text|slice:"5"|cut:":"|add:"" %}
+                  {% endif %}
+                {% endwith %}
+              {% endfor %}
+            {% endif %}
+
+            <form class="modal__form" id="form-register" method="post" action="{% url 'register' %}">
+            {% csrf_token %}
+            <label class="modal__label">
+                Никнейм
+                <input type="text" name="username" class="modal__input" placeholder="finwise_user" required>
+            </label>
+            <label class="modal__label">
+                Имя
+                <input type="text" name="first_name" class="modal__input" placeholder="Имя" required>
+            </label>
+            <label class="modal__label">
+                Фамилия
+                <input type="text" name="last_name" class="modal__input" placeholder="Фамилия" required>
+            </label>
+            <label class="modal__label">
+                Email
+                <input type="email" name="email" class="modal__input" placeholder="you@example.com" required>
+            </label>
+            <label class="modal__label">
+                Пароль
+                <input type="password" name="password1" class="modal__input" placeholder="Придумайте пароль" required>
+            </label>
+            <label class="modal__label">
+                Подтверждение пароля
+                <input type="password" name="password2" class="modal__input" placeholder="Повторите пароль" required>
+            </label>
+            <button type="submit" class="modal__submit">Зарегистрироваться</button>
+            </form>
+
+            <form class="modal__form" id="form-login" style="display:none;" method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <label class="modal__label">
+                Email
+                <input type="email" name="email" class="modal__input" placeholder="you@example.com" required>
+            </label>
+            <label class="modal__label">
+                Пароль
+                <input type="password" name="password" class="modal__input" placeholder="Ваш пароль" required>
+            </label>
+            <button type="submit" class="modal__submit">Войти</button>
+            </form>
+
+    </div>
+
+    <script>
+        const authModal = document.getElementById('auth-modal');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalClose = document.getElementById('modal-close');
+
+        const btnRegister = document.getElementById('btn-register');
+        const btnLogin = document.getElementById('btn-login');
+        const btnStart = document.getElementById('btn-start');
+
+        const tabRegister = document.getElementById('tab-register');
+        const tabLogin = document.getElementById('tab-login');
+        const formRegister = document.getElementById('form-register');
+        const formLogin = document.getElementById('form-login');
+
+        function openModal(mode) {
+            authModal.classList.add('modal--visible');
+            if (mode === 'login') {
+            tabLogin.classList.add('modal__tab--active');
+            tabRegister.classList.remove('modal__tab--active');
+            formLogin.style.display = 'block';
+            formRegister.style.display = 'none';
+            } else {
+            tabRegister.classList.add('modal__tab--active');
+            tabLogin.classList.remove('modal__tab--active');
+            formRegister.style.display = 'block';
+            formLogin.style.display = 'none';
+            }
+        }
+
+        function closeModal() {
+            authModal.classList.remove('modal--visible');
+        }
+
+        btnRegister.addEventListener('click', e => { e.preventDefault(); openModal('register'); });
+        btnStart.addEventListener('click', e => { e.preventDefault(); openModal('register'); });
+        btnLogin.addEventListener('click', e => { e.preventDefault(); openModal('login'); });
+
+        modalClose.addEventListener('click', closeModal);
+        modalBackdrop.addEventListener('click', closeModal);
+
+        tabRegister.addEventListener('click', () => openModal('register'));
+        tabLogin.addEventListener('click', () => openModal('login'));
+
+        {% if messages %}
+        openModal('register');
+        {% endif %}
+    </script>
+</body>
+</html>

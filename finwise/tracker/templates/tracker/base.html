@@ -1,0 +1,811 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}FinWise{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'tracker/styles.css' %}">
+</head>
+
+<body class="main-bg">
+<div class="bg-layer"></div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="logo">FinWise</div>
+
+    <nav class="header-nav">
+      <a href="{% url 'dashboard' %}" class="nav__item {% block nav_dashboard %}{% endblock %}">Панель</a>
+      <a href="{% url 'transaction_list' %}" class="nav__item {% block nav_transactions %}{% endblock %}">Транзакции</a>
+      <a href="{% url 'account_list' %}" class="nav__item {% block nav_accounts %}{% endblock %}">Счета</a>
+      <a href="{% url 'category_list' %}" class="nav__item {% block nav_categories %}{% endblock %}">Категории</a>
+      <a href="{% url 'goal_list' %}" class="nav__item {% block nav_goals %}{% endblock %}">Цели</a>
+    </nav>
+
+    <a href="{% url 'settings' %}" class="user-pill" title="Профиль и настройки">
+      <span class="user-pill__circle">{{ request.user.username|first|upper }}</span>
+      <span class="user-pill__name">{{ request.user.username }}</span>
+    </a>
+    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="nav__item" style="background:none;border:none;cursor:pointer;">
+            Выйти
+        </button>
+    </form>
+
+  </div>
+</header>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <div class="footer__left">
+        <div class="footer__logo">FinWise</div>
+        <div class="footer__text">Финансовая осознанность начинается здесь</div>
+      </div>
+
+      <div class="footer__socials">
+        <a href="#"><img src="{% static 'tracker/icons/icon_tg.png' %}" alt=""></a>
+        <a href="#"><img src="{% static 'tracker/icons/icon_phone.png' %}" alt=""></a>
+        <a href="#"><img src="{% static 'tracker/icons/icon_email.png' %}" alt=""></a>
+      </div>
+    </div>
+
+    <div class="footer__copy">© 2025 Made by Tuynyakina</div>
+  </footer>
+
+  <div id="transaction-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 id="transaction-modal-title"
+        class="hero__subtitle"
+        style="font-size:20px; margin-bottom:18px;">
+      Новая транзакция
+    </h2>
+
+    <form method="post"
+          id="transaction-modal-form"
+          data-modal-form="transaction"
+          class="modal__form">
+      {% csrf_token %}
+      <!-- скрытое id для редактирования -->
+      <input type="hidden" name="id" id="transaction-id-input">
+
+      {% if transaction_form.non_field_errors %}
+        <div class="modal__messages">
+          {% for e in transaction_form.non_field_errors %}
+            <div class="modal__message modal__message--error">{{ e }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-row">
+        {{ transaction_form.date.label_tag }}
+        {{ transaction_form.date }}
+        {{ transaction_form.date.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ transaction_form.description.label_tag }}
+        {{ transaction_form.description }}
+        {{ transaction_form.description.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ transaction_form.category.label_tag }}
+        {{ transaction_form.category }}
+        {{ transaction_form.category.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ transaction_form.account.label_tag }}
+        {{ transaction_form.account }}
+        {{ transaction_form.account.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ transaction_form.type.label_tag }}
+        {{ transaction_form.type }}
+        {{ transaction_form.type.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ transaction_form.amount.label_tag }}
+        {{ transaction_form.amount }}
+        {{ transaction_form.amount.errors }}
+      </div>
+
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Сохранить транзакцию</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const txModal = document.getElementById('transaction-modal');
+  const txForm  = document.getElementById('transaction-modal-form');
+
+  if (!txModal || !txForm) return;
+
+  const txTitle = document.getElementById('transaction-modal-title');
+  const txId    = document.getElementById('transaction-id-input');
+
+  const txDate     = document.getElementById('id_date');
+  const txDesc     = document.getElementById('id_description');
+  const txCategory = document.getElementById('id_category');
+  const txAccount  = document.getElementById('id_account');
+  const txType     = document.getElementById('id_type');
+  const txAmount   = document.getElementById('id_amount');
+
+  function txOpen()  { txModal.classList.add('modal--visible'); }
+  function txClose() { txModal.classList.remove('modal--visible'); }
+
+  document.querySelectorAll('[data-modal-open="transaction-modal"]').forEach(btn => {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      const mode = this.dataset.transactionMode || 'create';
+
+      if (mode === 'create') {
+        txForm.action = "{% url 'transaction_add' %}";
+        if (txTitle) txTitle.textContent = 'Новая транзакция';
+        if (txId) txId.value = '';
+        if (txDate) txDate.value = '';
+        if (txDesc) txDesc.value = '';
+        if (txCategory) txCategory.value = '';
+        if (txAccount) txAccount.value = '';
+        if (txType) txType.value = '';
+        if (txAmount) txAmount.value = '';
+      } else {
+        const updateUrl = this.dataset.transactionUpdateUrl;
+        if (updateUrl) txForm.action = updateUrl;
+        if (txTitle) txTitle.textContent = 'Редактировать транзакцию';
+
+        if (txId)      txId.value      = this.dataset.transactionId || '';
+        if (txDate)    txDate.value    = this.dataset.transactionDate || '';
+        if (txDesc)    txDesc.value    = this.dataset.transactionDescription || '';
+        if (txCategory)txCategory.value= this.dataset.transactionCategory || '';
+        if (txAccount) txAccount.value = this.dataset.transactionAccount || '';
+        if (txType)    txType.value    = this.dataset.transactionType || '';
+        if (txAmount)  txAmount.value  = this.dataset.transactionAmount || '';
+      }
+
+      txOpen();
+    });
+  });
+
+  txModal.querySelectorAll('[data-modal-close]').forEach(el => {
+    el.addEventListener('click', txClose);
+  });
+
+  txForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    try {
+      const resp = await fetch(this.action, {
+        method: 'POST',
+        body: new FormData(this),
+        headers: {'X-Requested-With': 'XMLHttpRequest'}
+      });
+
+      if (resp.ok) {
+        txClose();
+      } else {
+        console.error('Ошибка сохранения транзакции');
+      }
+    } catch (err) {
+      console.error('Сеть/сервер недоступен', err);
+    }
+  });
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const accModal  = document.getElementById('account-modal');
+  if (!accModal) return;
+
+  const accForm = document.getElementById('account-modal-form');
+  const accTitle  = document.getElementById('account-modal-title');
+  const accId = document.getElementById('account-id-input');
+
+  const accName   = document.getElementById('id_name');
+  const accBal = document.getElementById('id_balance');
+  const accType = document.getElementById('id_type');
+  const accActive = document.getElementById('id_is_active');
+
+
+  function openAcc()  { accModal.classList.add('modal--visible'); }
+  function closeAcc() { accModal.classList.remove('modal--visible'); }
+
+  document.querySelectorAll('[data-modal-open="account-modal"]').forEach(btn => {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      const mode = this.dataset.accountMode || 'create';
+
+      if (mode === 'create') {
+        accForm.action = "{% url 'account_add' %}";
+        if (accTitle) accTitle.textContent = 'Новый счет';
+        if (accId) accId.value = '';
+        if (accName) accName.value = '';
+        if (accType) accType.value = '';
+        if (accBal) accBal.value = '';
+        if (accActive) accActive.checked = true;
+      } else {
+        const updateUrl = this.dataset.accountUpdateUrl;
+        if (updateUrl) accForm.action = updateUrl;
+        if (accTitle) accTitle.textContent = 'Редактировать счет';
+
+        if (accId) accId.value = this.dataset.accountId || '';
+        if (accName) accName.value = this.dataset.accountName || '';
+        if (accType) accType.value = this.dataset.accountType || '';
+        if (accBal) accBal.value = this.dataset.accountBalance || '';
+        if (accActive) {
+          const activeVal = this.dataset.accountIsActive;
+          accActive.checked = (activeVal === "true" || activeVal === "1");
+        }
+      }
+
+      openAcc();
+    });
+  });
+
+  accModal.querySelectorAll('[data-modal-close]').forEach(el => {
+    el.addEventListener('click', closeAcc);
+  });
+});
+</script>
+
+
+<div id="transfer-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 class="hero__card-title" style="font-size:20px; margin-bottom:8px;">
+      Перевод между счетами
+    </h2>
+
+    <form method="post"
+          action="{% url 'account_transfer' %}"
+          class="modal__form">
+      {% csrf_token %}
+
+      <div class="form-row">
+        {{ transfer_form.from_account.label_tag }}
+        {{ transfer_form.from_account }}
+      </div>
+
+      <div class="form-row">
+        {{ transfer_form.to_account.label_tag }}
+        {{ transfer_form.to_account }}
+      </div>
+
+      <div class="form-row">
+        {{ transfer_form.amount.label_tag }}
+        {{ transfer_form.amount }}
+      </div>
+
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Выполнить перевод</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const openButtons = document.querySelectorAll('[data-modal-open]');
+  const modals = document.querySelectorAll('.modal');
+
+  function openModal(id) {
+    const modal = document.getElementById(id);
+    if (modal) modal.classList.add('modal--visible');
+  }
+  function closeModal(modal) {
+    modal.classList.remove('modal--visible');
+  }
+
+  openButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      openModal(btn.getAttribute('data-modal-open'));
+    });
+  });
+
+  modals.forEach(modal => {
+    modal.querySelectorAll('[data-modal-close]').forEach(el => {
+      el.addEventListener('click', () => closeModal(modal));
+    });
+  });
+});
+</script>
+
+
+<div id="account-confirm-delete-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 class="hero__card-title" style="font-size:20px; margin-bottom:8px;">
+      Удалить счёт?
+    </h2>
+    <p class="modal__muted" style="font-size:14px; margin-bottom:12px;">
+      Операция необратима. Все связанные транзакции останутся, но счёт будет удалён.
+    </p>
+
+    <form method="post" id="confirm-delete-form">
+      {% csrf_token %}
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Да, удалить</span>
+      </button>
+
+      <button type="button"
+              class="btn btn--ghost"
+              data-modal-close
+              style="margin-left:8px; margin-top:6px;">
+        Отмена
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="transaction-confirm-delete-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 class="hero__card-title" style="font-size:20px; margin-bottom:8px;">
+      Удалить транзакцию?
+    </h2>
+    <p id="transaction-delete-text"
+       class="modal__muted"
+       style="font-size:14px; margin-bottom:12px;">
+      Вы уверены, что хотите удалить эту транзакцию?
+    </p>
+
+    <form method="post" id="transaction-confirm-delete-form">
+      {% csrf_token %}
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Да, удалить</span>
+      </button>
+
+      <button type="button"
+              class="btn btn--ghost"
+              data-modal-close
+              style="margin-left:8px; margin-top:6px;">
+        Отмена
+      </button>
+    </form>
+  </div>
+</div>
+
+
+<div id="goal-confirm-delete-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 class="hero__card-title" style="font-size:20px; margin-bottom:8px;">
+      Удалить цель?
+    </h2>
+    <p class="modal__muted" style="font-size:14px; margin-bottom:12px;">
+      Операция необратима. Цель будет удалена из списка.
+    </p>
+
+    <form method="post" id="goal-confirm-delete-form">
+      {% csrf_token %}
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Да, удалить цель</span>
+      </button>
+
+      <button type="button"
+              class="btn btn--ghost"
+              data-modal-close
+              style="margin-left:8px; margin-top:6px;">
+        Отмена
+      </button>
+    </form>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const modals = document.querySelectorAll('.modal');
+  const openButtons = document.querySelectorAll('[data-modal-open]');
+  const accountForm = document.getElementById('confirm-delete-form');
+  const goalForm = document.getElementById('goal-confirm-delete-form');
+
+  function openModal(id) {
+    const m = document.getElementById(id);
+    if (m) m.classList.add('modal--visible');
+  }
+  function closeModal(m) {
+    m.classList.remove('modal--visible');
+  }
+
+  openButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const modalId = btn.getAttribute('data-modal-open');
+      const deleteUrl = btn.getAttribute('data-delete-url');
+
+      if (deleteUrl) {
+        if (modalId === 'account-confirm-delete-modal' && accountForm) {
+          accountForm.action = deleteUrl;
+        }
+        if (modalId === 'goal-confirm-delete-modal' && goalForm) {
+          goalForm.action = deleteUrl;
+        }
+      }
+      openModal(modalId);
+    });
+  });
+
+  modals.forEach(modal => {
+    modal.querySelectorAll('[data-modal-close]').forEach(el => {
+      el.addEventListener('click', () => closeModal(modal));
+    });
+  });
+});
+</script>
+
+
+<div id="account-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 id="account-modal-title"
+        class="hero__subtitle"
+        style="font-size:20px; margin-bottom:18px;">
+      Новый счет
+    </h2>
+
+    <form method="post"
+          id="account-modal-form"
+          action="{% url 'account_add' %}"
+          class="modal__form">
+      {% csrf_token %}
+      <!-- скрытое id для редактирования -->
+      <input type="hidden" name="id" id="account-id-input">
+
+      {% if account_form.non_field_errors %}
+        <div class="modal__messages">
+          {% for e in account_form.non_field_errors %}
+            <div class="modal__message modal__message--error">{{ e }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-row">
+        {{ account_form.name.label_tag }}
+        {{ account_form.name }}
+        {{ account_form.name.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ account_form.type.label_tag }}
+        {{ account_form.type }}
+        {{ account_form.type.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ account_form.balance.label_tag }}
+        {{ account_form.balance }}
+        {{ account_form.balance.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ account_form.is_active.label_tag }}
+        {{ account_form.is_active }}
+        {{ account_form.is_active.errors }}
+      </div>
+
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Сохранить счет</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+
+<div id="goal-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 id="goal-modal-title"
+        class="hero__subtitle"
+        style="font-size:20px; margin-bottom:18px;">
+      Новая финансовая цель
+    </h2>
+
+    <form method="post"
+          id="goal-modal-form"
+          action="{% url 'goal_add' %}"
+          class="modal__form">
+      {% csrf_token %}
+      <input type="hidden" name="id" id="goal-id-input">
+
+      {% if goal_form.non_field_errors %}
+        <div class="modal__messages">
+          {% for e in goal_form.non_field_errors %}
+            <div class="modal__message modal__message--error">{{ e }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-row">
+        {{ goal_form.name.label_tag }}
+        {{ goal_form.name }}
+        {{ goal_form.name.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ goal_form.target_amount.label_tag }}
+        {{ goal_form.target_amount }}
+        {% if goal_form.target_amount.help_text %}
+          <small style="font-size:12px;color:rgba(255,255,255,0.6);">
+            {{ goal_form.target_amount.help_text }}
+          </small>
+        {% endif %}
+        {{ goal_form.target_amount.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ goal_form.current_amount.label_tag }}
+        {{ goal_form.current_amount }}
+        {{ goal_form.current_amount.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ goal_form.deadline.label_tag }}
+        {{ goal_form.deadline }}
+        {{ goal_form.deadline.errors }}
+      </div>
+
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Сохранить цель</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const openButtons = document.querySelectorAll('[data-modal-open="goal-modal"]');
+  const modal = document.getElementById('goal-modal');
+  const form = document.getElementById('goal-modal-form');
+  const title = document.getElementById('goal-modal-title');
+  const idInput = document.getElementById('goal-id-input');
+
+  const nameInput = document.getElementById('id_name');
+  const targetInput = document.getElementById('id_target_amount');
+  const currentInput = document.getElementById('id_current_amount');
+  const deadlineInput = document.getElementById('id_deadline');
+
+  function openModal() {
+    modal.classList.add('modal--visible');
+  }
+  function closeModal() {
+    modal.classList.remove('modal--visible');
+  }
+
+  openButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.goalMode || 'create';
+
+      if (mode === 'create') {
+        // создание: action на goal_add, заголовок, очистка полей
+        form.action = "{% url 'goal_add' %}";
+        if (title) title.textContent = 'Новая финансовая цель';
+        if (idInput) idInput.value = '';
+        if (nameInput) nameInput.value = '';
+        if (targetInput) targetInput.value = '';
+        if (currentInput) currentInput.value = '';
+        if (deadlineInput) deadlineInput.value = '';
+      } else {
+        // редактирование: action на goal_update, подстановка данных
+        const updateUrl = btn.dataset.goalUpdateUrl;
+        if (updateUrl) form.action = updateUrl;
+        if (title) title.textContent = 'Редактировать цель';
+
+        if (idInput) idInput.value = btn.dataset.goalId || '';
+        if (nameInput) nameInput.value = btn.dataset.goalName || '';
+        if (targetInput) targetInput.value = btn.dataset.goalTarget || '';
+        if (currentInput) currentInput.value = btn.dataset.goalCurrent || '';
+        if (deadlineInput) deadlineInput.value = btn.dataset.goalDeadline || '';
+      }
+      openModal();
+    });
+  });
+
+  modal.querySelectorAll('[data-modal-close]').forEach(el => {
+    el.addEventListener('click', closeModal);
+  });
+});
+</script>
+
+<div id="category-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 id="category-modal-title"
+        class="hero__subtitle"
+        style="font-size:20px; margin-bottom:18px;">
+      Новая категория
+    </h2>
+
+    <form method="post"
+          id="category-modal-form"
+          action="{% url 'category_add' %}"
+          class="modal__form">
+      {% csrf_token %}
+      <input type="hidden" name="id" id="category-id-input">
+
+      <div class="form-row">
+        {{ category_form.name.label_tag }}
+        {{ category_form.name }}
+        {{ category_form.name.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ category_form.color.label_tag }}
+        {{ category_form.color }}
+        {{ category_form.color.errors }}
+      </div>
+
+      <div class="form-row">
+        {{ category_form.is_active.label_tag }}
+        {{ category_form.is_active }}
+        {{ category_form.is_active.errors }}
+      </div>
+
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Сохранить</span>
+      </button>
+    </form>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const catModal = document.getElementById('category-modal');
+  if (!catModal) return;
+
+  const openBtns = document.querySelectorAll('[data-modal-open="category-modal"]');
+  const form = document.getElementById('category-modal-form');
+  const title = document.getElementById('category-modal-title');
+  const idInput = document.getElementById('category-id-input');
+
+  const nameInput = document.getElementById('id_name');
+  const colorInput = document.getElementById('id_color');
+  const activeInput = document.getElementById('id_is_active');
+
+  function openModal() {
+    catModal.classList.add('modal--visible');
+  }
+  function closeModal() {
+    catModal.classList.remove('modal--visible');
+  }
+
+  catModal.querySelectorAll('[data-modal-close]').forEach(btn => {
+    btn.addEventListener('click', closeModal);
+  });
+
+  openBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.categoryMode || 'create';
+
+      if (mode === 'create') {
+        form.action = "{% url 'category_add' %}";
+        title.textContent = 'Новая категория';
+        if (idInput) idInput.value = '';
+        if (nameInput) nameInput.value = '';
+        if (colorInput) colorInput.value = '#ffffff';
+        if (activeInput) activeInput.checked = true;
+      } else {
+        const updateUrl = btn.dataset.categoryUpdateUrl;
+        form.action = updateUrl;
+        title.textContent = 'Редактировать категорию';
+        if (idInput) idInput.value = btn.dataset.categoryId || '';
+        if (nameInput) nameInput.value = btn.dataset.categoryName || '';
+        if (colorInput) colorInput.value = btn.dataset.categoryColor || '#ffffff';
+        if (activeInput) activeInput.checked = (btn.dataset.categoryActive === 'true');
+      }
+
+      openModal();
+    });
+  });
+});
+</script>
+<div id="category-delete-modal" class="modal">
+  <div class="modal__backdrop" data-modal-close></div>
+  <div class="modal__window">
+    <button class="modal__close" type="button" data-modal-close>&times;</button>
+
+    <h2 class="hero__subtitle" style="font-size:20px; margin-bottom:12px;">
+      Удалить категорию
+    </h2>
+    <p id="category-delete-text"
+       style="font-size:14px; margin-bottom:16px; color:rgba(255,255,255,0.8);">
+      Вы уверены, что хотите удалить категорию?
+    </p>
+
+    <form method="post" id="category-delete-form" action="#">
+      {% csrf_token %}
+      <button type="submit"
+              class="btn btn--primary btn--with-icon"
+              style="margin-top:6px;">
+        <span class="btn__icon">✓</span>
+        <span>Да, удалить</span>
+      </button>
+      <button type="button" class="btn btn--ghost" data-modal-close>Отмена</button>
+    </form>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const delModal = document.getElementById('category-delete-modal');
+  if (!delModal) return;
+
+  const openBtns = document.querySelectorAll('[data-modal-open="category-delete-modal"]');
+  const form = document.getElementById('category-delete-form');
+  const text = document.getElementById('category-delete-text');
+
+  function openModal() {
+    delModal.classList.add('modal--visible');
+  }
+  function closeModal() {
+    delModal.classList.remove('modal--visible');
+  }
+
+  delModal.querySelectorAll('[data-modal-close]').forEach(btn => {
+    btn.addEventListener('click', closeModal);
+  });
+
+  openBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.categoryName || '';
+      const url = btn.dataset.categoryDeleteUrl;
+      form.action = url;
+      text.textContent = `Вы уверены, что хотите удалить категорию «${name}»?`;
+      openModal();
+    });
+  });
+});
+</script>
+
+
+</body>
+</html>

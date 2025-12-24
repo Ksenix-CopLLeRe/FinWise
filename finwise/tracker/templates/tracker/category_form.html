@@ -1,0 +1,59 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}FinWise – Категория{% endblock %}
+{% block nav_categories %}nav__item--login{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+    <div class="dashboard__header">
+      <h1 class="dashboard__title">
+        {% if form.instance.pk %}Редактировать категорию{% else %}Новая категория{% endif %}
+      </h1>
+    </div>
+
+    <div class="card glassmorphism" style="max-width:520px;">
+      <form method="post" class="modal__form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="modal__messages">
+            {% for e in form.non_field_errors %}
+              <div class="modal__message modal__message--error">{{ e }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-row">
+          {{ form.name.label_tag }}
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+
+
+        <div class="form-row">
+          {{ form.color.label_tag }}
+          {{ form.color }}
+          {{ form.color.errors }}
+        </div>
+
+        <div class="form-row form-row--inline">
+          <label class="modal__label">
+            {{ form.is_active }} Активна
+          </label>
+          {{ form.is_active.errors }}
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--with-icon" style="margin-top:6px;">
+          <span class="btn__icon">✓</span>
+          <span>Сохранить категорию</span>
+        </button>
+
+        <a href="{% url 'category_list' %}" class="card__link" style="display:inline-block;margin-left:12px;">
+          Отменить
+        </a>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

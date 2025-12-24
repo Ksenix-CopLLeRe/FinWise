@@ -1,0 +1,27 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<h2>Редактировать категорию</h2>
+
+<form method="post" class="form">
+  {% csrf_token %}
+  <div class="form-row">
+    {{ form.name.label_tag }}
+    {{ form.name }}
+    {{ form.name.errors }}
+  </div>
+  <div class="form-row">
+    {{ form.color.label_tag }}
+    {{ form.color }}
+    {{ form.color.errors }}
+  </div>
+  <div class="form-row">
+    {{ form.is_active.label_tag }}
+    {{ form.is_active }}
+    {{ form.is_active.errors }}
+  </div>
+
+  <button type="submit" class="btn btn--primary">Сохранить</button>
+  <a href="{% url 'category_list' %}" class="btn btn--ghost">Отмена</a>
+</form>
+{% endblock %}

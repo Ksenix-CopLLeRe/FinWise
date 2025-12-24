@@ -1,0 +1,64 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}FinWise – Настройки{% endblock %}
+{% block nav_settings %}nav__item--login{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+    <div class="dashboard__header">
+      <h1 class="dashboard__title">Настройки профиля</h1>
+    </div>
+
+    {% if messages %}
+      <ul class="modal__messages" style="max-width:520px;margin-bottom:16px;">
+        {% for message in messages %}
+          <li class="modal__message modal__message--{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="card glassmorphism" style="max-width:520px;">
+      <form method="post" class="modal__form">
+        {% csrf_token %}
+
+        <div class="form-row">
+          {{ form.username.label_tag }}
+          {{ form.username }}
+        </div>
+
+        <div class="form-row">
+          {{ form.first_name.label_tag }}
+          {{ form.first_name }}
+        </div>
+
+        <div class="form-row">
+          {{ form.last_name.label_tag }}
+          {{ form.last_name }}
+        </div>
+
+        <div class="form-row">
+          {{ form.email.label_tag }}
+          {{ form.email }}
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--with-icon" style="margin-top:6px;">
+          <span class="btn__icon">✓</span>
+          <span>Сохранить изменения</span>
+        </button>
+      </form>
+
+      <div style="margin-top:18px;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <a href="{% url 'password_change_modal' %}" class="card__link">Сменить пароль</a>
+
+        <form method="post" action="{% url 'logout' %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="card__link" style="background:none;border:none;cursor:pointer;">
+            Выйти из аккаунта
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

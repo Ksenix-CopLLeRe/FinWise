@@ -1,0 +1,187 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}FinWise – Панель управления{% endblock %}
+{% block nav_dashboard %}nav__item--login{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+
+    <div class="dashboard__header">
+      <h1 class="hero__subtitle">Панель управления</h1>
+    </div>
+
+    <div class="dashboard__grid">
+
+      <div class="card glassmorphism card--wide">
+        <div class="card__balance">
+          <p class="card__label">Общий баланс</p>
+          <p class="card__balance-value">{{ total_balance }} ₽</p>
+
+          <div class="card__balance-breakdown">
+            {% for acc in accounts %}
+              <div class="card__row">
+                <span class="card__row-name">{{ acc.name }}</span>
+                <span class="card__row-value">{{ acc.balance }} ₽</span>
+              </div>
+            {% empty %}
+              <p class="card__muted">Счета пока не добавлены.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card__summary">
+          <div class="card__kpi">
+            <p class="card__label">Доходы</p>
+            <p class="card__kpi-value card__kpi-value--income">{{ income_sum }} ₽</p>
+          </div>
+          <div class="card__kpi">
+            <p class="card__label">Расходы</p>
+            <p class="card__kpi-value card__kpi-value--expense">{{ expense_sum }} ₽</p>
+          </div>
+          <div class="card__kpi">
+            <p class="card__label">Разница</p>
+            <p class="card__kpi-value">{{ diff_sum }} ₽</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard__col-large">
+
+        <div class="card glassmorphism">
+          <div class="card__header">
+            <h2 class="card__title">Последние транзакции</h2>
+            <button type="button"
+                    class="btn btn--primary btn--with-icon"
+                    data-modal-open="transaction-modal">
+              <span class="btn__icon">+</span>
+                Добавить транзакцию
+            </button>
+          </div>
+
+          <div class="table">
+            <div class="table__head">
+              <span>Дата</span>
+              <span>Описание</span>
+              <span>Категория</span>
+              <span>Счет</span>
+              <span class="table__right">Сумма</span>
+            </div>
+            <div class="table__body">
+              {% for t in transactions %}
+                <div class="table__row">
+                  <span class="table__muted">{{ t.date|date:"d.m.y" }}</span>
+                  <span>{{ t.description|default:"—" }}</span>
+                  <span>{% if t.category %}{{ t.category.name }}{% else %}—{% endif %}</span>
+                  <span class="table__muted">{{ t.account.name }}</span>
+                  <span class="table__right table__amount {% if t.type == 'income' %}table__amount--income{% else %}table__amount--expense{% endif %}">
+                    {% if t.type == 'income' %}+{% else %}-{% endif %} {{ t.amount }} ₽
+                  </span>
+                </div>
+              {% empty %}
+                <div class="table__row">
+                  <span class="table__full">Пока нет транзакций.</span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <a href="{% url 'transaction_list' %}" class="card__link">Все транзакции →</a>
+        </div>
+
+        <div class="card glassmorphism">
+          <div class="card__header">
+            <h2 class="card__title">Счета</h2>
+            <button type="button"
+                    class="btn btn--ghost btn--with-icon"
+                    data-modal-open="account-modal">
+              <span class="btn__icon">+</span>
+              Создать счёт
+            </button>
+
+          </div>
+
+          <div class="accounts-grid">
+            {% for acc in accounts %}
+              <div class="accounts-card glassmorphism">
+                <div>
+                  <p class="accounts__name">{{ acc.name }}</p>
+                  <p class="accounts__status {% if acc.is_active %}accounts__status--active{% else %}accounts__status--inactive{% endif %}">
+                    {% if acc.is_active %}Активен{% else %}Скрыт{% endif %}
+                  </p>
+                </div>
+                <p class="accounts__balance">{{ acc.balance }} ₽</p>
+              </div>
+            {% empty %}
+              <p class="card__muted">Счетов пока нет.</p>
+            {% endfor %}
+          </div>
+
+
+          <a href="{% url 'account_list' %}" class="card__link">Все счета →</a>
+        </div>
+      </div>
+
+      <div class="dashboard__col-side">
+
+        <div class="card glassmorphism">
+          <h2 class="card__title" style="padding-bottom: 20px;">Топ категории расходов</h2>
+          <div class="stats">
+            {% for cat in top_categories %}
+              <div class="stats__item">
+                <div class="stats__row">
+                  <span>{{ cat.name }}</span>
+                  <span>{{ cat.total }} ₽</span>
+                </div>
+                <div class="stats__bar">
+                  <div class="stats__bar-fill" style="width: {{ cat.percent }}%; background: {{ cat.color|default:'#6fb676' }}"></div>
+                </div>
+              </div>
+            {% empty %}
+              <p class="card__muted">Пока нет статистики по категориям.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card glassmorphism">
+          <div class="card__header">
+          <h2 class="card__title">Прогресс по целям</h2>
+          
+          <button type="button"
+                  class="btn btn--ghost btn--with-icon"
+                  data-modal-open="goal-modal">
+            <span class="btn__icon">+</span>
+            Поставить цель
+          </button>
+
+          </div>
+          <div class="goals">
+            {% for goal, percent in goals_with_percent %}
+              <div class="goals__item">
+                <div class="goals__header">
+                  <span class="goals__name">{{ goal.name }}</span>
+                  {% if goal.deadline %}
+                    <span class="goals__deadline">до {{ goal.deadline|date:"d.m.y" }}</span>
+                  {% endif %}
+                </div>
+                <div class="goals__bar">
+                  <div class="goals__bar-fill" style="width: {{ percent }}%;"></div>
+                </div>
+                <div class="goals__footer">
+                  <span>{{ goal.current_amount }} / {{ goal.target_amount }} ₽</span>
+                  <span>{{ percent }}%</span>
+                </div>
+              </div>
+            {% empty %}
+              <p class="card__muted">Цели пока не добавлены.</p>
+            {% endfor %}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+{% endblock %}

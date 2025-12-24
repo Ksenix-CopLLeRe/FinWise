@@ -1,0 +1,169 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+
+{% block title %}Транзакции{% endblock %}
+{% block nav_transactions %}nav__item--login{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+
+    <div class="dashboard__header">
+      <h1 class="hero__subtitle">Транзакции</h1>
+
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        
+
+        <button type="button"
+                class="btn btn--primary btn--with-icon"
+                data-modal-open="transaction-modal">
+          <span class="btn__icon">+</span>
+            Добавить транзакцию
+        </button>
+
+      </div>
+    </div>
+
+    <div class="card glassmorphism card--wide" style="margin-bottom:20px;">
+      <div style="flex:1 1 260px; min-width:240px;">
+        <div class="form-row">
+          <label for="search">Поиск по описанию</label>
+          <form method="get">
+            <input type="hidden" name="period" value="{{ period }}">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="search" name="q" value="{{ q }}" placeholder="Введите текст…">
+              <select name="type">
+                <option value="">Все типы</option>
+                <option value="income" {% if type == 'income' %}selected{% endif %}>Доход</option>
+                <option value="expense" {% if type == 'expense' %}selected{% endif %}>Расход</option>
+              </select>
+              <select name="account">
+                <option value="">Все счета</option>
+                {% for acc in accounts %}
+                  <option value="{{ acc.id }}" {% if acc.id|stringformat:"s" == account %}selected{% endif %}>
+                    {{ acc.name }}
+                  </option>
+                {% endfor %}
+              </select>
+              <select name="category">
+                <option value="">Все категории</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.id }}" {% if cat.id|stringformat:"s" == category %}selected{% endif %}>
+                    {{ cat.name }}
+                  </option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn--ghost">Фильтровать</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card__summary">
+        <div class="card__kpi">
+          <div class="card__label">Доходы</div>
+          <div class="card__kpi-value card__kpi-value--income">
+            {{ total_income|default:"0.00" }} ₽
+          </div>
+          <div class="card__muted">За выбранный период</div>
+        </div>
+        <div class="card__kpi">
+          <div class="card__label">Расходы</div>
+          <div class="card__kpi-value card__kpi-value--expense">
+            {{ total_expense|default:"0.00" }} ₽
+          </div>
+          <div class="card__muted">За выбранный период</div>
+        </div>
+        <div class="card__kpi">
+          <div class="card__label">Баланс</div>
+          <div class="card__kpi-value">
+            {{ balance|default:"0.00" }} ₽
+          </div>
+          <div class="card__muted">Доходы − расходы</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card glassmorphism">
+      <div class="card__header">
+        <h2 class="card__title">Все транзакции</h2>
+      </div>
+
+      <div class="table">
+        <div class="table__head">
+          <div style="padding-left: 10px;">Дата</div>
+          <div style="padding-left: 10px;">Описание</div>
+          <div>Категория</div>
+          <div>Счет</div>
+          <div>Сумма</div>
+        </div>
+
+        <div class="table__body">
+          {% for t in transactions %}
+            <div class="table__row">
+              <div class="table__muted">
+                {{ t.date|date:"d.m.y" }}
+              </div>
+              <div>
+                {{ t.description|default:"(без описания)" }}
+              </div>
+              <div class="table__muted">
+                {% if t.category %}
+                  {{ t.category.name }}
+                {% else %}
+                  Без категории
+                {% endif %}
+              </div>
+              <div class="table__muted">
+                {{ t.account.name }}
+              </div>
+              <div class="table__right
+                          {% if t.type == 'income' %}table__amount--income{% else %}table__amount--expense{% endif %}">
+                {% if t.type == 'income' %}+{% else %}-{% endif %}
+                {{ t.amount }} ₽
+              </div>
+            </div>
+            <div class="table__row table__full" style="justify-content:flex-end; gap:8px;">
+              <div>
+                <button type="button"
+                        class="btn btn--ghost"
+                        style="padding:4px 10px; font-size:12px;"
+                        data-modal-open="transaction-modal"
+                        data-transaction-mode="edit"
+                        data-transaction-id="{{ t.id }}"
+                        data-transaction-date="{{ t.date|date:'Y-m-d' }}"
+                        data-transaction-description="{{ t.description }}"
+                        data-transaction-category="{{ t.category.id }}"
+                        data-transaction-account="{{ t.account.id }}"
+                        data-transaction-type="{{ t.type }}"
+                        data-transaction-amount="{{ t.amount }}"
+                        data-transaction-update-url="{% url 'transaction_edit' t.id %}">
+                  ред.
+                </button>
+                <form method="post" action="{% url 'transaction_delete' t.id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="button"
+                          class="btn"
+                          style="padding:4px 8px;font-size:12px;background:#3a2525;color:#ffdede;"
+                          data-modal-open="transaction-confirm-delete-modal"
+                          data-transaction-id="{{ t.id }}"
+                          data-transaction-amount="{{ t.amount }}"
+                          data-transaction-date="{{ t.date|date:'d.m.Y' }}"
+                          data-transaction-delete-url="{% url 'transaction_delete' t.id %}">
+                    удалить
+                  </button>
+                </form>
+              </div>
+            </div>
+          {% empty %}
+            <div class="table__row table__full">
+              <div>Транзакций пока нет.</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

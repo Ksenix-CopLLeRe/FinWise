@@ -1,0 +1,14 @@
+{% extends "tracker/base.html" %}
+
+{% block content %}
+<h2>Удалить категорию</h2>
+<p>Вы действительно хотите удалить категорию «{{ object.name }}»?</p>
+
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn--primary" style="background:#b91c1c;">
+    Удалить
+  </button>
+  <a href="{% url 'category_list' %}" class="btn btn--ghost">Отмена</a>
+</form>
+{% endblock %}

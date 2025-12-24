@@ -1,0 +1,73 @@
+{% extends "tracker/base.html" %}
+
+{% block title %}FinWise – Категории{% endblock %}
+{% block nav_categories %}nav__item--login{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+
+    <div class="dashboard__header">
+      <h1 class="dashboard__title">Категории расходов</h1>
+      <button type="button"
+              class="btn btn--primary"
+              data-modal-open="category-modal"
+              data-category-mode="create">
+        + Новая категория
+      </button>
+    </div>
+
+    <div class="card glassmorphism">
+      <div class="table">
+        <div class="table__head">
+          <span>Название</span>
+          <span>Цвет</span>
+          <span>Статус</span>
+        </div>
+        <div class="table__body">
+          {% for c in categories %}
+            <div class="table__row">
+              <span>{{ c.name }}</span>
+              <span>
+                <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:{{ c.color }};margin-right:6px;vertical-align:middle;"></span>
+                <span style="font-size:12px;color:rgba(255,255,255,0.7);">{{ c.color }}</span>
+              </span>
+              <span class="table__muted">
+                {% if c.is_active %}Активна{% else %}Скрыта{% endif %}
+              </span>
+              <span class="table__right">
+                <button type="button"
+                        class="btn btn--ghost"
+                        style="padding:4px 10px;font-size:12px;"
+                        data-modal-open="category-modal"
+                        data-category-mode="edit"
+                        data-category-id="{{ c.id }}"
+                        data-category-name="{{ c.name }}"
+                        data-category-color="{{ c.color }}"
+                        data-category-active="{{ c.is_active|yesno:'true,false' }}"
+                        data-category-update-url="{% url 'category_edit' c.id %}">
+                  ред.
+                </button>
+                <button type="button"
+                        class="btn"
+                        style="padding:4px 10px;font-size:12px;background:#3a2525;color:#ffdede;"
+                        data-modal-open="category-delete-modal"
+                        data-category-name="{{ c.name }}"
+                        data-category-delete-url="{% url 'category_delete' c.id %}">
+                  ×
+                </button>
+
+              </span>
+            </div>
+          {% empty %}
+            <div class="table__row">
+              <span class="table__full">Категорий пока нет.</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
