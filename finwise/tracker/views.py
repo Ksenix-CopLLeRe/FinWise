@@ -51,7 +51,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
         accounts = Account.objects.filter(user=user, is_active=True)
         transactions = Transaction.objects.filter(user=user).order_by('-date')[:5]
-        goals = FinancialGoal.objects.filter(user=user)
+        goals = FinancialGoal.objects.filter(user=user, is_done=False)
 
         total_balance = sum(a.balance for a in accounts)
         income_sum = sum(t.amount for t in transactions if t.type == 'income')

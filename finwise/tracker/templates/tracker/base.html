@@ -75,12 +75,7 @@
       </div>
 
       <div class="app-topbar__actions">
-        {% block topbar_actions %}
-          <a href="{% url 'transaction_list' %}" class="btn btn--primary btn--with-icon">
-            <span class="material-symbols-outlined">add_circle</span>
-            <span>Новая транзакция</span>
-          </a>
-        {% endblock %}
+        {% block topbar_actions %}{% endblock %}
       </div>
     </header>
 

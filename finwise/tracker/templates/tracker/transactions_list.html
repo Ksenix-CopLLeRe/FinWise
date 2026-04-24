@@ -4,12 +4,6 @@
 {% block title %}Транзакции{% endblock %}
 {% block nav_transactions %}nav__item--login{% endblock %}
 {% block topbar_title %}Транзакции{% endblock %}
-{% block topbar_actions %}
-  <button type="button" class="btn btn--primary btn--with-icon" data-modal-open="transaction-modal">
-    <span class="material-symbols-outlined">add_circle</span>
-    <span>Добавить транзакцию</span>
-  </button>
-{% endblock %}
 
 {% block content %}
 <section class="dashboard">
@@ -31,7 +25,7 @@
       </div>
     </div>
 
-    <div class="card glassmorphism card--wide" style="margin-bottom:20px;">
+    <div class="card glassmorphism transactions-filter-panel card--wide" style="margin-bottom:20px;">
       <div style="flex:1 1 260px; min-width:240px;">
         <div class="form-row">
           <label for="search">Поиск по описанию</label>
@@ -60,7 +54,7 @@
                   </option>
                 {% endfor %}
               </select>
-              <button type="submit" class="btn btn--ghost">Фильтровать</button>
+              <button type="submit" class="btn btn--lightghost">Фильтровать</button>
             </div>
           </form>
         </div>
@@ -91,7 +85,7 @@
       </div>
     </div>
 
-    <div class="card glassmorphism">
+    <div class="card transactions-panel">
       <div class="card__header">
         <h2 class="card__title">Все транзакции</h2>
       </div>
@@ -130,8 +124,8 @@
                 {{ t.amount }} ₽
               </div>
             </div>
-            <div class="table__row table__full" style="justify-content:flex-end; gap:8px;">
-              <div>
+            <div class="table__row table__row--actions table__full">
+              <div class="transaction-actions">
                 <button type="button"
                         class="btn btn--ghost"
                         style="padding:4px 10px; font-size:12px;"
@@ -150,8 +144,8 @@
                 <form method="post" action="{% url 'transaction_delete' t.id %}" style="display:inline;">
                   {% csrf_token %}
                   <button type="button"
-                          class="btn"
-                          style="padding:4px 8px;font-size:12px;background:#3a2525;color:#ffdede;"
+                          class="btn btn--danger"
+                          style="padding:4px 10px;font-size:12px;"
                           data-modal-open="transaction-confirm-delete-modal"
                           data-transaction-id="{{ t.id }}"
                           data-transaction-amount="{{ t.amount }}"
