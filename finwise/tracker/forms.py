@@ -1,10 +1,16 @@
-from django import forms
-from django.contrib.auth.forms import PasswordChangeForm
-from .models import Account, Transaction, FinancialGoal, Category
-from django.contrib.auth.models import User
 from datetime import date
 
+from django import forms
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.models import User
+
+from .models import Account, Transaction, FinancialGoal, Category, normalize_money
+from .services import build_transaction_balance_deltas, validate_account_balance_changes
+
 class AccountForm(forms.ModelForm):
+    def clean_balance(self):
+        return normalize_money(self.cleaned_data.get('balance'), 'balance')
+
     class Meta:
         model = Account
         fields = ['name', 'type', 'balance', 'is_active']
@@ -39,12 +45,49 @@ class TransactionForm(forms.ModelForm):
         help_texts = {
             'amount': 'Максимальная сумма — до 9 999 999 999.99 ₽',
         }
+        widgets = {
+            'category': forms.Select(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['category'].required = False
 
     def clean_date(self):
-        date = self.cleaned_data.get('date')
-        if date and date > date.today():
+        value = self.cleaned_data.get('date')
+        if not value:
+            return date.today()
+        if value > date.today():
             raise forms.ValidationError("Дата не может быть в будущем.")
-        return date
+        return value
+
+    def clean_amount(self):
+        return normalize_money(self.cleaned_data.get('amount'), 'amount')
+
+    def clean(self):
+        cleaned_data = super().clean()
+        account = cleaned_data.get('account')
+        amount = cleaned_data.get('amount')
+        transaction_type = cleaned_data.get('type')
+
+        if not account or amount is None or not transaction_type:
+            return cleaned_data
+
+        old_transaction = self.instance if self.instance and self.instance.pk else None
+        deltas = build_transaction_balance_deltas(
+            old_transaction=old_transaction,
+            new_account=account,
+            new_type=transaction_type,
+            new_amount=amount,
+        )
+
+        accounts_by_id = {account.pk: account for account in Account.objects.filter(pk__in=deltas.keys())}
+        try:
+            validate_account_balance_changes(accounts_by_id, deltas)
+        except ValueError as exc:
+            self.add_error('amount', str(exc))
+
+        return cleaned_data
 
 class FinancialGoalForm(forms.ModelForm):
     deadline = forms.DateField(
@@ -74,6 +117,12 @@ class FinancialGoalForm(forms.ModelForm):
         if deadline and deadline < date.today():
             raise forms.ValidationError("Дата дедлайна не может быть в прошлом.")
         return deadline
+
+    def clean_target_amount(self):
+        return normalize_money(self.cleaned_data.get('target_amount'), 'target_amount')
+
+    def clean_current_amount(self):
+        return normalize_money(self.cleaned_data.get('current_amount'), 'current_amount')
 
 class TransferForm(forms.Form):
     from_account = forms.ModelChoiceField(queryset=Account.objects.none())

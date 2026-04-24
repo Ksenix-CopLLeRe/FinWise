@@ -9,17 +9,37 @@ from django.shortcuts import redirect, get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.utils import timezone
 from django.db import models
+from django.db import transaction
 from decimal import Decimal
 
 from .models import Transaction, Category, Account, FinancialGoal
+from .models import MAX_MONEY_VALUE, normalize_money
+from .services import (
+    calculate_goal_progress,
+    delete_transaction_with_balance_sync,
+    save_transaction_with_balance_sync,
+)
 from .utils import ensure_default_categories
 from .forms import (
     AccountForm, TransactionForm, FinancialGoalForm,
     TransferForm, ProfileForm, CategoryForm
 )
 from django.contrib.auth.models import User
-from django.contrib.auth.views import PasswordChangeView
 from .forms import CustomPasswordChangeForm
+
+
+def build_transaction_form(user, **kwargs):
+    form = TransactionForm(**kwargs)
+    form.fields['category'].queryset = Category.objects.filter(
+        user=user,
+        is_active=True,
+    )
+    form.fields['account'].queryset = Account.objects.filter(
+        user=user,
+        is_active=True,
+    )
+    return form
+
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'tracker/dashboard.html'
@@ -58,10 +78,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
         goals_with_percent = []
         for g in goals:
-            if g.target_amount:
-                percent = int(g.current_amount * 100 / g.target_amount)
-            else:
-                percent = 0
+            percent = calculate_goal_progress(g.current_amount, g.target_amount)
             goals_with_percent.append((g, percent))
 
         context.update({
@@ -73,7 +90,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             'expense_sum': expense_sum,
             'diff_sum': diff_sum,
             'top_categories': top_categories,
-            'transaction_form': TransactionForm(),
+            'transaction_form': build_transaction_form(user),
             'account_form': AccountForm(),
             'goal_form': FinancialGoalForm(),
         })
@@ -87,24 +104,54 @@ class TransactionListView(LoginRequiredMixin, ListView):
     context_object_name = 'transactions'
 
     def get_queryset(self):
+        self.q = self.request.GET.get('q', '').strip()
+        self.t_type = self.request.GET.get('type', '').strip()
+        self.account_id = self.request.GET.get('account', '').strip()
+        self.category_id = self.request.GET.get('category', '').strip()
+        self.period = self.request.GET.get('period', '').strip()
+
         qs = (
             Transaction.objects
             .filter(user=self.request.user)
             .select_related('category', 'account')
             .order_by('-date')
         )
-        t_type = self.request.GET.get('type')
-        account_id = self.request.GET.get('account')
-        if t_type in ['income', 'expense']:
-            qs = qs.filter(type=t_type)
-        if account_id:
-            qs = qs.filter(account_id=account_id)
+        if self.q:
+            qs = qs.filter(description__icontains=self.q)
+        if self.t_type in ['income', 'expense']:
+            qs = qs.filter(type=self.t_type)
+        if self.account_id:
+            qs = qs.filter(account_id=self.account_id)
+        if self.category_id:
+            qs = qs.filter(category_id=self.category_id)
+
+        self.filtered_queryset = qs
         return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['accounts'] = Account.objects.filter(user=self.request.user)
-        context['transaction_form'] = TransactionForm()
+        accounts = Account.objects.filter(user=self.request.user, is_active=True)
+        categories = Category.objects.filter(user=self.request.user, is_active=True).order_by('name')
+        filtered = getattr(self, 'filtered_queryset', self.object_list)
+
+        totals = filtered.aggregate(
+            total_income=models.Sum('amount', filter=models.Q(type='income')),
+            total_expense=models.Sum('amount', filter=models.Q(type='expense')),
+        )
+        total_income = totals['total_income'] or Decimal('0.00')
+        total_expense = totals['total_expense'] or Decimal('0.00')
+
+        context['accounts'] = accounts
+        context['categories'] = categories
+        context['transaction_form'] = build_transaction_form(self.request.user)
+        context['q'] = self.q
+        context['type'] = self.t_type
+        context['account'] = self.account_id
+        context['category'] = self.category_id
+        context['period'] = self.period
+        context['total_income'] = total_income
+        context['total_expense'] = total_expense
+        context['balance'] = total_income - total_expense
         return context
 
 
@@ -115,18 +162,13 @@ class TransactionCreateView(LoginRequiredMixin, CreateView):
     success_url = reverse_lazy('transaction_list')
 
     def get_form(self, form_class=None):
-        form = super().get_form(form_class)
-        form.fields['category'].queryset = Category.objects.filter(
-            user=self.request.user, is_active=True
-        )
-        form.fields['account'].queryset = Account.objects.filter(
-            user=self.request.user, is_active=True
-        )
-        return form
+        return build_transaction_form(self.request.user, **super().get_form_kwargs())
 
     def form_valid(self, form):
         form.instance.user = self.request.user
-        return super().form_valid(form)
+        with transaction.atomic():
+            self.object = save_transaction_with_balance_sync(form.save(commit=False))
+        return redirect(self.get_success_url())
 
 
 class TransactionUpdateView(LoginRequiredMixin, UpdateView):
@@ -139,14 +181,12 @@ class TransactionUpdateView(LoginRequiredMixin, UpdateView):
         return Transaction.objects.filter(user=self.request.user)
 
     def get_form(self, form_class=None):
-        form = super().get_form(form_class)
-        form.fields['category'].queryset = Category.objects.filter(
-            user=self.request.user, is_active=True
-        )
-        form.fields['account'].queryset = Account.objects.filter(
-            user=self.request.user, is_active=True
-        )
-        return form
+        return build_transaction_form(self.request.user, **super().get_form_kwargs())
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            self.object = save_transaction_with_balance_sync(form.save(commit=False))
+        return redirect(self.get_success_url())
 
 
 class TransactionDeleteView(LoginRequiredMixin, DeleteView):
@@ -156,6 +196,11 @@ class TransactionDeleteView(LoginRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return Transaction.objects.filter(user=self.request.user)
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            delete_transaction_with_balance_sync(self.get_object())
+        return redirect(self.get_success_url())
 
 # === Счета ===
 class AccountListView(LoginRequiredMixin, ListView):
@@ -231,29 +276,25 @@ class TransferBetweenAccountsView(LoginRequiredMixin, FormView):
         to_acc = form.cleaned_data['to_account']
         amount = form.cleaned_data['amount']
 
-        from_acc.balance -= amount
-        to_acc.balance += amount
-        from_acc.save()
-        to_acc.save()
-
-        Transaction.objects.create(
-            user=self.request.user,
-            account=from_acc,
-            amount=amount,
-            type='expense',
-            category=None,
-            description='Перевод на счёт ' + to_acc.name,
-            date=timezone.now(),
-        )
-        Transaction.objects.create(
-            user=self.request.user,
-            account=to_acc,
-            amount=amount,
-            type='income',
-            category=None,
-            description='Перевод со счёта ' + from_acc.name,
-            date=timezone.now(),
-        )
+        with transaction.atomic():
+            save_transaction_with_balance_sync(Transaction(
+                user=self.request.user,
+                account=from_acc,
+                amount=amount,
+                type='expense',
+                category=None,
+                description='Перевод на счёт ' + to_acc.name,
+                date=timezone.now().date(),
+            ))
+            save_transaction_with_balance_sync(Transaction(
+                user=self.request.user,
+                account=to_acc,
+                amount=amount,
+                type='income',
+                category=None,
+                description='Перевод со счёта ' + from_acc.name,
+                date=timezone.now().date(),
+            ))
 
         return redirect(self.success_url)
 
@@ -278,10 +319,7 @@ class GoalListView(LoginRequiredMixin, ListView):
 
         goals_with_percent = []
         for g in goals:
-            if g.target_amount:
-                percent = int(g.current_amount * 100 / g.target_amount)
-            else:
-                percent = 0
+            percent = calculate_goal_progress(g.current_amount, g.target_amount)
             goals_with_percent.append((g, percent))
 
         context["goals_with_percent"] = goals_with_percent
@@ -316,7 +354,7 @@ class GoalTopUpView(LoginRequiredMixin, View):
 
         amount_raw = request.POST.get("amount", "").strip()
         try:
-            amount = Decimal(amount_raw or "0")
+            amount = normalize_money(amount_raw or "0", 'amount')
         except Exception:
             amount = Decimal("0")
 
@@ -326,6 +364,8 @@ class GoalTopUpView(LoginRequiredMixin, View):
 
         if amount > 0:
             goal.current_amount += amount
+            if goal.current_amount > MAX_MONEY_VALUE:
+                goal.current_amount = MAX_MONEY_VALUE
             goal.save()
 
         return redirect("goal_list")

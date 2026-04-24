@@ -188,25 +188,6 @@ document.addEventListener('DOMContentLoaded', function () {
     el.addEventListener('click', txClose);
   });
 
-  txForm.addEventListener('submit', async function (e) {
-    e.preventDefault();
-
-    try {
-      const resp = await fetch(this.action, {
-        method: 'POST',
-        body: new FormData(this),
-        headers: {'X-Requested-With': 'XMLHttpRequest'}
-      });
-
-      if (resp.ok) {
-        txClose();
-      } else {
-        console.error('Ошибка сохранения транзакции');
-      }
-    } catch (err) {
-      console.error('Сеть/сервер недоступен', err);
-    }
-  });
 });
 </script>
 
