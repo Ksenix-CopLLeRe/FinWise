@@ -1,14 +1,22 @@
 {% extends "tracker/base.html" %}
 
-{% block content %}
-<h2>Удалить категорию</h2>
-<p>Вы действительно хотите удалить категорию «{{ object.name }}»?</p>
+{% block title %}FinWise – Удаление категории{% endblock %}
+{% block nav_categories %}nav__item--login{% endblock %}
+{% block topbar_title %}Удаление категории{% endblock %}
 
-<form method="post">
-  {% csrf_token %}
-  <button type="submit" class="btn btn--primary" style="background:#b91c1c;">
-    Удалить
-  </button>
-  <a href="{% url 'category_list' %}" class="btn btn--ghost">Отмена</a>
-</form>
+{% block content %}
+<section class="dashboard">
+  <div class="container">
+    <div class="card glassmorphism" style="max-width:560px;">
+      <p class="modal__eyebrow">Подтверждение</p>
+      <h1 class="dashboard__title" style="font-size:40px;">Удалить категорию?</h1>
+      <p class="modal__text">Вы действительно хотите удалить категорию «{{ object.name }}»?</p>
+      <form method="post" class="modal__actions" style="margin-top:24px; justify-content:flex-start;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--danger">Удалить</button>
+        <a href="{% url 'category_list' %}" class="btn btn--ghost">Отмена</a>
+      </form>
+    </div>
+  </div>
+</section>
 {% endblock %}

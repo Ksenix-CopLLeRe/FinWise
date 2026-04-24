@@ -2,6 +2,7 @@
 
 {% block title %}FinWise – Категория{% endblock %}
 {% block nav_categories %}nav__item--login{% endblock %}
+{% block topbar_title %}{% if form.instance.pk %}Редактирование категории{% else %}Новая категория{% endif %}{% endblock %}
 
 {% block content %}
 <section class="dashboard">
@@ -45,7 +46,7 @@
         </div>
 
         <button type="submit" class="btn btn--primary btn--with-icon" style="margin-top:6px;">
-          <span class="btn__icon">✓</span>
+          <span class="material-symbols-outlined">check</span>
           <span>Сохранить категорию</span>
         </button>
 

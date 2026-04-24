@@ -1,210 +1,292 @@
-{% load static %}
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FinWise</title>
+{% extends "tracker/base.html" %}
 
-  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'tracker/styles.css' %}">
-</head>
+{% block body_class %}landing-page{% endblock %}
 
-<body class="{% block body_class %}landing-page{% endblock %}">
+{% block content %}
+<header class="landing-header">
+  <div class="landing-header__inner">
+    <a href="{% url 'landing' %}" class="landing-logo">FinWise</a>
+    <nav class="landing-nav">
+      <button class="btn btn--ghost" id="btn-login" type="button">Войти</button>
+      <button class="btn btn--primary" id="btn-register" type="button">Начать бесплатно</button>
+    </nav>
+  </div>
+</header>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="logo">FinWise</div>
-      <nav class="nav">
-        <a href="#" class="nav__item" id="btn-register">Зарегистрироваться</a>
-        <a href="#" class="nav__item nav__item--login" id="btn-login">Войти</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="hero">
-    <div class="container hero__inner">
-
-      <div class="hero__left">
-        <h1 class="hero__title">
-          Добро пожаловать в FinWise —<br>
-          прозрачный контроль твоих финансов
-        </h1>
-
-        <ul class="features">
-          <li class="feature">
-            <img src="{% static 'tracker/icons/icon_coins.png' %}" class="feature__icon" alt="">
-            <p>Ваши траты и доходы — наглядно, безопасно, красиво.</p>
-          </li>
-          <li class="feature">
-            <img src="{% static 'tracker/icons/icon_graph-and-arrow.png' %}" class="feature__icon" alt="">
-            <p>Гибкие цели и отчёты помогают видеть прогресс и мотивируют копить.</p>
-          </li>
-          <li class="feature">
-            <img src="{% static 'tracker/icons/icon_graph.png' %}" class="feature__icon" alt="">
-            <p>Мгновенный анализ: все счета и категории под рукой во всех цветах вашей жизни.</p>
-          </li>
-          <li class="feature">
-            <img src="{% static 'tracker/icons/icon_stars.png' %}" class="feature__icon" alt="">
-            <p>Умный дизайн: чистый, воздушный, не отвлекает от главного — ваших достижений.</p>
-          </li>
-        </ul>
-
-        <!-- <img src="{% static 'tracker/img/green_coin.png' %}" class="hero__image--dollar" alt=""> -->
+<main>
+  <section class="landing-hero">
+    <div>
+      <p class="section-label">Финансовый трекер нового поколения</p>
+      <h1 class="landing-hero__title">Контролируйте <span>деньги</span> без хаоса</h1>
+      <p class="landing-hero__text">
+        FinWise помогает вести доходы и расходы, управлять счетами, следить за категориями
+        и копить на цели в одном аккуратном рабочем пространстве.
+      </p>
+      <div class="landing-actions">
+        <button class="btn btn--primary" id="btn-start" type="button">Создать аккаунт</button>
+        <button class="btn btn--ghost" id="btn-open-login" type="button">Войти в кабинет</button>
       </div>
+    </div>
 
-      <div class="hero__card">
-        <div class="tags">
-          <span class="tag">просто</span>
-          <span class="tag">бесплатно</span>
-          <span class="tag">стильно</span>
+    <div class="landing-card">
+      <div class="landing-card__visual">
+        <div class="landing-card__stats">
+          <div class="landing-card__metric">
+            <strong>142 850 ₽</strong>
+            <span>Текущий общий баланс</span>
+          </div>
+          <div class="landing-card__metric">
+            <strong>4 раздела</strong>
+            <span>Транзакции, счета, категории и цели</span>
+          </div>
         </div>
+      </div>
+      <p class="landing-card__text">
+        Один интерфейс для повседневного учёта, накоплений и контроля над финансовыми привычками.
+      </p>
+    </div>
+  </section>
 
-        <h2 class="hero__card-title">Управляй<br> финансами<br> красиво</h2>
+  <section class="landing-section landing-section--light">
+    <div class="landing-section">
+      <div class="landing-grid-3">
+        <article class="landing-feature">
+          <div class="landing-feature__icon">
+            <span class="material-symbols-outlined">bolt</span>
+          </div>
+          <h2 class="landing-feature__title">Просто</h2>
+          <p class="landing-feature__text">
+            Быстро добавляйте доходы и расходы, фильтруйте историю и сразу видьте, куда уходят деньги.
+          </p>
+        </article>
+        <article class="landing-feature">
+          <div class="landing-feature__icon">
+            <span class="material-symbols-outlined">savings</span>
+          </div>
+          <h2 class="landing-feature__title">Наглядно</h2>
+          <p class="landing-feature__text">
+            Счета, категории расходов и прогресс по целям собраны в одной понятной панели.
+          </p>
+        </article>
+        <article class="landing-feature">
+          <div class="landing-feature__icon">
+            <span class="material-symbols-outlined">auto_awesome</span>
+          </div>
+          <h2 class="landing-feature__title">Стильно</h2>
+          <p class="landing-feature__text">
+            Чистый современный интерфейс помогает сосредоточиться на финансах, а не на поиске нужной кнопки.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
 
-        <div class="hero__imgs">
-          <img src="{% static 'tracker/img/pc1.png' %}" class="hero__img" alt="">
-          <img src="{% static 'tracker/img/pc2.png' %}" class="hero__img" alt="">
-          <img src="{% static 'tracker/img/pc3.png' %}" class="hero__img" alt="">
+  <section class="landing-section">
+    <div class="landing-section">
+      <div style="display:flex; justify-content:space-between; gap:24px; align-items:flex-end; flex-wrap:wrap; margin-bottom:28px;">
+        <div>
+          <p class="section-label">Что есть в сервисе</p>
+          <h2 class="landing-section__title">Все для <span>личных финансов</span></h2>
         </div>
-
-        <p class="hero__card-text">Финансовый трекер для тех, кто ценит удобство, дизайн и уверенность в завтрашнем дне.</p>
-
-        <a href="#" class="hero__btn" id="btn-start">Начать бесплатно →</a>
+        <p class="landing-section__lead" style="max-width:420px;">
+          На новых страницах сохранены все основные возможности сервиса: транзакции, счета, категории, цели и профиль.
+        </p>
       </div>
 
+      <div class="landing-bento">
+        <article class="landing-bento__panel landing-bento__panel--accent">
+          <h3 class="landing-bento__title">Цели накоплений</h3>
+          <p class="landing-feature__text" style="color:rgba(17,17,17,0.72);">
+            Создавайте финансовые цели, пополняйте их и отслеживайте прогресс в процентах.
+          </p>
+          <div class="landing-progress">
+            <div class="landing-progress__bar"><span></span></div>
+            <div class="landing-progress__meta">
+              <span>75 000 ₽ накоплено</span>
+              <span>78%</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="landing-bento__panel landing-bento__panel--dark">
+          <h3 class="landing-bento__title">Учет без пробелов</h3>
+          <p class="landing-feature__text">
+            Добавляйте транзакции, сортируйте их по типу, счету и категории, управляйте несколькими счетами
+            и храните всю историю операций в одном месте.
+          </p>
+        </article>
+      </div>
     </div>
-  </main>
+  </section>
 
-  <footer class="site-footer">
-    <div class="container footer__inner">
-      <div class="footer__left">
-        <div class="footer__logo">FinWise</div>
-        <div class="footer__text">Финансовая осознанность начинается здесь</div>
+  <section class="landing-section">
+    <div class="landing-section" style="display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,0.9fr); gap:28px; align-items:center;">
+      <div>
+        <p class="section-label">Почему это удобно</p>
+        <h2 class="landing-section__title">Новый стандарт <span>домашнего учёта</span></h2>
       </div>
-
-      <div class="footer__socials">
-        <a href="#"><img src="{% static 'tracker/icons/icon_tg.png' %}" alt=""></a>
-        <a href="#"><img src="{% static 'tracker/icons/icon_phone.png' %}" alt=""></a>
-        <a href="#"><img src="{% static 'tracker/icons/icon_email.png' %}" alt=""></a>
-      </div>
-    </div>
-
-    <div class="footer__copy">© 2025 Made by Tuynyakina</div>
-  </footer>
-
-    <div class="modal" id="auth-modal">
-    <div class="modal__backdrop" id="modal-backdrop"></div>
-
-    <div class="modal__window">
-        <button class="modal__close" id="modal-close">&times;</button>
-
-        <div class="modal__tabs">
-        <button class="modal__tab modal__tab--active" id="tab-register">Регистрация</button>
-        <button class="modal__tab" id="tab-login">Вход</button>
+      <div class="landing-stats">
+        <div>
+          <div class="landing-stats__value">Доходы</div>
+          <div class="landing-stats__label">Отдельно от расходов и баланса</div>
         </div>
+        <div>
+          <div class="landing-stats__value">Счета</div>
+          <div class="landing-stats__label">С активным статусом и переводами</div>
+        </div>
+        <div>
+          <div class="landing-stats__value">Цели</div>
+          <div class="landing-stats__label">С прогрессом и дедлайнами</div>
+        </div>
+        <div>
+          <div class="landing-stats__value">Профиль</div>
+          <div class="landing-stats__label">С настройками и сменой пароля</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="modal__content">
-            {% if messages %}
-              {% for message in messages %}
-                {% with text=message|stringformat:"s" %}
-                  {% if text|slice:":5" == "goal:" and text|slice:"5"|cut:":"|add:"" %}
-                  {% endif %}
-                {% endwith %}
-              {% endfor %}
-            {% endif %}
+  <section class="landing-cta">
+    <div class="landing-section">
+      <div class="landing-cta__panel">
+        <h2 class="landing-section__title" style="font-size:clamp(40px,6vw,84px); color:#111;">Готовы навести порядок в бюджете?</h2>
+        <p class="landing-section__lead" style="max-width:720px; margin:18px auto 0; color:#62625f;">
+          Зарегистрируйтесь и начните вести личные финансы в современном интерфейсе без лишней сложности.
+        </p>
+        <div class="landing-actions" style="justify-content:center; margin-top:28px;">
+          <button class="btn btn--primary" id="btn-register-cta" type="button">Создать аккаунт</button>
+        </div>
+        <p style="margin:16px 0 0; color:#7a7a75; font-size:12px; font-weight:800; letter-spacing:0.14em; text-transform:uppercase;">
+          Без лишних шагов. Сразу к учёту.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
 
-            <form class="modal__form" id="form-register" method="post" action="{% url 'register' %}">
-            {% csrf_token %}
-            <label class="modal__label">
-                Никнейм
-                <input type="text" name="username" class="modal__input" placeholder="finwise_user" required>
-            </label>
-            <label class="modal__label">
-                Имя
-                <input type="text" name="first_name" class="modal__input" placeholder="Имя" required>
-            </label>
-            <label class="modal__label">
-                Фамилия
-                <input type="text" name="last_name" class="modal__input" placeholder="Фамилия" required>
-            </label>
-            <label class="modal__label">
-                Email
-                <input type="email" name="email" class="modal__input" placeholder="you@example.com" required>
-            </label>
-            <label class="modal__label">
-                Пароль
-                <input type="password" name="password1" class="modal__input" placeholder="Придумайте пароль" required>
-            </label>
-            <label class="modal__label">
-                Подтверждение пароля
-                <input type="password" name="password2" class="modal__input" placeholder="Повторите пароль" required>
-            </label>
-            <button type="submit" class="modal__submit">Зарегистрироваться</button>
-            </form>
+<footer class="landing-footer">
+  <div class="landing-footer__inner">
+    <div class="landing-logo" style="font-size:40px;">FinWise</div>
+    <div class="landing-footer__links">
+      <span>Транзакции</span>
+      <span>Счета</span>
+      <span>Категории</span>
+      <span>Цели</span>
+      <span>Профиль</span>
+    </div>
+    <div class="landing-footer__copy">© 2026 FinWise. Финансовая осознанность начинается здесь.</div>
+  </div>
+</footer>
 
-            <form class="modal__form" id="form-login" style="display:none;" method="post" action="{% url 'login' %}">
-            {% csrf_token %}
-            <label class="modal__label">
-                Email
-                <input type="email" name="email" class="modal__input" placeholder="you@example.com" required>
-            </label>
-            <label class="modal__label">
-                Пароль
-                <input type="password" name="password" class="modal__input" placeholder="Ваш пароль" required>
-            </label>
-            <button type="submit" class="modal__submit">Войти</button>
-            </form>
+<div class="modal" id="auth-modal">
+  <div class="modal__backdrop" id="modal-backdrop"></div>
+  <div class="modal__window">
+    <button class="modal__close" id="modal-close" type="button">&times;</button>
+    <p class="modal__eyebrow">Добро пожаловать</p>
+    <h2 class="modal__title">Вход и регистрация</h2>
 
+    <div class="dashboard__period-switch" style="margin-bottom:18px;">
+      <button class="pill pill--active" id="tab-register" type="button">Регистрация</button>
+      <button class="pill" id="tab-login" type="button">Вход</button>
     </div>
 
-    <script>
-        const authModal = document.getElementById('auth-modal');
-        const modalBackdrop = document.getElementById('modal-backdrop');
-        const modalClose = document.getElementById('modal-close');
+    <div class="modal__content">
+      <form class="modal__form" id="form-register" method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="register-username">Никнейм</label>
+            <input id="register-username" type="text" name="username" placeholder="finwise_user" required>
+          </div>
+          <div class="form-row">
+            <label for="register-first-name">Имя</label>
+            <input id="register-first-name" type="text" name="first_name" placeholder="Имя" required>
+          </div>
+          <div class="form-row">
+            <label for="register-last-name">Фамилия</label>
+            <input id="register-last-name" type="text" name="last_name" placeholder="Фамилия" required>
+          </div>
+          <div class="form-row">
+            <label for="register-email">Email</label>
+            <input id="register-email" type="email" name="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-row">
+            <label for="register-password1">Пароль</label>
+            <input id="register-password1" type="password" name="password1" placeholder="Придумайте пароль" required>
+          </div>
+          <div class="form-row">
+            <label for="register-password2">Подтверждение пароля</label>
+            <input id="register-password2" type="password" name="password2" placeholder="Повторите пароль" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary">Зарегистрироваться</button>
+      </form>
 
-        const btnRegister = document.getElementById('btn-register');
-        const btnLogin = document.getElementById('btn-login');
-        const btnStart = document.getElementById('btn-start');
+      <form class="modal__form" id="form-login" style="display:none;" method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-row form-row--full">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" name="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-row form-row--full">
+            <label for="login-password">Пароль</label>
+            <input id="login-password" type="password" name="password" placeholder="Ваш пароль" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary">Войти</button>
+      </form>
+    </div>
+  </div>
+</div>
 
-        const tabRegister = document.getElementById('tab-register');
-        const tabLogin = document.getElementById('tab-login');
-        const formRegister = document.getElementById('form-register');
-        const formLogin = document.getElementById('form-login');
+<script>
+  const authModal = document.getElementById('auth-modal');
+  const modalBackdrop = document.getElementById('modal-backdrop');
+  const modalClose = document.getElementById('modal-close');
 
-        function openModal(mode) {
-            authModal.classList.add('modal--visible');
-            if (mode === 'login') {
-            tabLogin.classList.add('modal__tab--active');
-            tabRegister.classList.remove('modal__tab--active');
-            formLogin.style.display = 'block';
-            formRegister.style.display = 'none';
-            } else {
-            tabRegister.classList.add('modal__tab--active');
-            tabLogin.classList.remove('modal__tab--active');
-            formRegister.style.display = 'block';
-            formLogin.style.display = 'none';
-            }
-        }
+  const btnRegister = document.getElementById('btn-register');
+  const btnStart = document.getElementById('btn-start');
+  const btnLogin = document.getElementById('btn-login');
+  const btnOpenLogin = document.getElementById('btn-open-login');
+  const btnRegisterCta = document.getElementById('btn-register-cta');
 
-        function closeModal() {
-            authModal.classList.remove('modal--visible');
-        }
+  const tabRegister = document.getElementById('tab-register');
+  const tabLogin = document.getElementById('tab-login');
+  const formRegister = document.getElementById('form-register');
+  const formLogin = document.getElementById('form-login');
 
-        btnRegister.addEventListener('click', e => { e.preventDefault(); openModal('register'); });
-        btnStart.addEventListener('click', e => { e.preventDefault(); openModal('register'); });
-        btnLogin.addEventListener('click', e => { e.preventDefault(); openModal('login'); });
+  function openModal(mode) {
+    authModal.classList.add('modal--visible');
+    if (mode === 'login') {
+      tabLogin.classList.add('pill--active');
+      tabRegister.classList.remove('pill--active');
+      formLogin.style.display = 'grid';
+      formRegister.style.display = 'none';
+    } else {
+      tabRegister.classList.add('pill--active');
+      tabLogin.classList.remove('pill--active');
+      formRegister.style.display = 'grid';
+      formLogin.style.display = 'none';
+    }
+  }
 
-        modalClose.addEventListener('click', closeModal);
-        modalBackdrop.addEventListener('click', closeModal);
+  function closeModal() {
+    authModal.classList.remove('modal--visible');
+  }
 
-        tabRegister.addEventListener('click', () => openModal('register'));
-        tabLogin.addEventListener('click', () => openModal('login'));
+  btnRegister.addEventListener('click', () => openModal('register'));
+  btnStart.addEventListener('click', () => openModal('register'));
+  btnRegisterCta.addEventListener('click', () => openModal('register'));
+  btnLogin.addEventListener('click', () => openModal('login'));
+  btnOpenLogin.addEventListener('click', () => openModal('login'));
+  tabRegister.addEventListener('click', () => openModal('register'));
+  tabLogin.addEventListener('click', () => openModal('login'));
+  modalClose.addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', closeModal);
 
-        {% if messages %}
-        openModal('register');
-        {% endif %}
-    </script>
-</body>
-</html>
+  {% if messages %}
+    openModal('register');
+  {% endif %}
+</script>
+{% endblock %}

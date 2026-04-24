@@ -2,19 +2,29 @@
 
 {% block title %}FinWise – Цели{% endblock %}
 {% block nav_goals %}nav__item--login{% endblock %}
+{% block topbar_title %}Финансовые цели{% endblock %}
+{% block topbar_actions %}
+  <button type="button"
+          class="btn btn--primary btn--with-icon"
+          data-modal-open="goal-modal"
+          data-goal-mode="create">
+    <span class="material-symbols-outlined">add_circle</span>
+    <span>Новая цель</span>
+  </button>
+{% endblock %}
 
 {% block content %}
 <section class="dashboard main-wrapper">
   <div class="container">
 
     <div class="dashboard__header">
-      <h1 class="dashboard__title">Цели</h1>
+      <h1 class="dashboard__title">Финансовые цели</h1>
 
       <button type="button"
               class="btn btn--primary btn--with-icon"
               data-modal-open="goal-modal"
               data-goal-mode="create">
-        <span class="btn__icon">+</span>
+        <span class="material-symbols-outlined">add_circle</span>
         <span>Поставить цель</span>
       </button>
     </div>
@@ -96,7 +106,7 @@
                   <button type="submit"
                           class="btn btn--ghost btn--with-icon"
                           style="padding:6px 10px; font-size:12px;">
-                    <span class="btn__icon">+</span>
+                    <span class="material-symbols-outlined">add</span>
                     <span>Пополнить</span>
                   </button>
                 </form>
@@ -124,7 +134,7 @@
                           data-goal-current="{{ goal.current_amount }}"
                           data-goal-deadline="{{ goal.deadline|date:'Y-m-d' }}"
                           data-goal-update-url="{% url 'goal_edit' goal.id %}">
-                    ред.
+                    Изменить
                   </button>
       
                   {% if not goal.is_done %}

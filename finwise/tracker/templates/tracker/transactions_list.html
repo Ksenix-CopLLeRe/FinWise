@@ -3,13 +3,20 @@
 
 {% block title %}Транзакции{% endblock %}
 {% block nav_transactions %}nav__item--login{% endblock %}
+{% block topbar_title %}Транзакции{% endblock %}
+{% block topbar_actions %}
+  <button type="button" class="btn btn--primary btn--with-icon" data-modal-open="transaction-modal">
+    <span class="material-symbols-outlined">add_circle</span>
+    <span>Добавить транзакцию</span>
+  </button>
+{% endblock %}
 
 {% block content %}
 <section class="dashboard">
   <div class="container">
 
     <div class="dashboard__header">
-      <h1 class="hero__subtitle">Транзакции</h1>
+      <h1 class="hero__subtitle">История транзакций</h1>
 
       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
         
@@ -17,8 +24,8 @@
         <button type="button"
                 class="btn btn--primary btn--with-icon"
                 data-modal-open="transaction-modal">
-          <span class="btn__icon">+</span>
-            Добавить транзакцию
+          <span class="material-symbols-outlined">add_circle</span>
+          <span>Добавить транзакцию</span>
         </button>
 
       </div>
@@ -138,7 +145,7 @@
                         data-transaction-type="{{ t.type }}"
                         data-transaction-amount="{{ t.amount }}"
                         data-transaction-update-url="{% url 'transaction_edit' t.id %}">
-                  ред.
+                  Изменить
                 </button>
                 <form method="post" action="{% url 'transaction_delete' t.id %}" style="display:inline;">
                   {% csrf_token %}
@@ -150,7 +157,7 @@
                           data-transaction-amount="{{ t.amount }}"
                           data-transaction-date="{{ t.date|date:'d.m.Y' }}"
                           data-transaction-delete-url="{% url 'transaction_delete' t.id %}">
-                    удалить
+                    Удалить
                   </button>
                 </form>
               </div>

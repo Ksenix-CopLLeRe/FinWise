@@ -2,6 +2,16 @@
 
 {% block title %}FinWise – Категории{% endblock %}
 {% block nav_categories %}nav__item--login{% endblock %}
+{% block topbar_title %}Категории{% endblock %}
+{% block topbar_actions %}
+  <button type="button"
+          class="btn btn--primary btn--with-icon"
+          data-modal-open="category-modal"
+          data-category-mode="create">
+    <span class="material-symbols-outlined">add_circle</span>
+    <span>Новая категория</span>
+  </button>
+{% endblock %}
 
 {% block content %}
 <section class="dashboard">
@@ -10,10 +20,11 @@
     <div class="dashboard__header">
       <h1 class="dashboard__title">Категории расходов</h1>
       <button type="button"
-              class="btn btn--primary"
+              class="btn btn--primary btn--with-icon"
               data-modal-open="category-modal"
               data-category-mode="create">
-        + Новая категория
+        <span class="material-symbols-outlined">add_circle</span>
+        <span>Новая категория</span>
       </button>
     </div>
 
@@ -46,7 +57,7 @@
                         data-category-color="{{ c.color }}"
                         data-category-active="{{ c.is_active|yesno:'true,false' }}"
                         data-category-update-url="{% url 'category_edit' c.id %}">
-                  ред.
+                  Изменить
                 </button>
                 <button type="button"
                         class="btn"

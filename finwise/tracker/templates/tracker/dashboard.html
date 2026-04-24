@@ -2,13 +2,20 @@
 
 {% block title %}FinWise – Панель управления{% endblock %}
 {% block nav_dashboard %}nav__item--login{% endblock %}
+{% block topbar_title %}Панель управления{% endblock %}
+{% block topbar_actions %}
+  <button type="button" class="btn btn--primary btn--with-icon" data-modal-open="transaction-modal">
+    <span class="material-symbols-outlined">add_circle</span>
+    <span>Новая транзакция</span>
+  </button>
+{% endblock %}
 
 {% block content %}
 <section class="dashboard">
   <div class="container">
 
     <div class="dashboard__header">
-      <h1 class="hero__subtitle">Панель управления</h1>
+      <h1 class="hero__subtitle">Обзор финансов</h1>
     </div>
 
     <div class="dashboard__grid">
