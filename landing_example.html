@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "outline-variant": "#424935",
+                    "on-secondary-fixed-variant": "#454747",
+                    "secondary-fixed-dim": "#c6c6c7",
+                    "secondary-container": "#454747",
+                    "inverse-on-surface": "#313030",
+                    "surface-container-highest": "#353534",
+                    "surface-variant": "#353534",
+                    "on-tertiary-container": "#656464",
+                    "on-tertiary-fixed-variant": "#474746",
+                    "secondary": "#c6c6c7",
+                    "on-secondary": "#2f3131",
+                    "primary": "#ffffff",
+                    "on-error": "#690005",
+                    "tertiary": "#ffffff",
+                    "primary-fixed-dim": "#95da03",
+                    "on-primary-container": "#4a6f00",
+                    "tertiary-fixed": "#e5e2e1",
+                    "on-primary-fixed-variant": "#334f00",
+                    "on-primary-fixed": "#121f00",
+                    "outline": "#8c947b",
+                    "on-tertiary-fixed": "#1c1b1b",
+                    "on-surface": "#e5e2e1",
+                    "surface-container": "#201f1f",
+                    "on-surface-variant": "#c2caaf",
+                    "tertiary-container": "#e5e2e1",
+                    "surface-tint": "#95da03",
+                    "tertiary-fixed-dim": "#c8c6c5",
+                    "on-tertiary": "#313030",
+                    "on-primary": "#223600",
+                    "background": "#131313",
+                    "surface-container-lowest": "#0e0e0e",
+                    "secondary-fixed": "#e2e2e2",
+                    "surface-container-high": "#2a2a2a",
+                    "surface": "#131313",
+                    "on-error-container": "#ffdad6",
+                    "error-container": "#93000a",
+                    "primary-fixed": "#aff833",
+                    "on-background": "#e5e2e1",
+                    "error": "#ffb4ab",
+                    "inverse-surface": "#e5e2e1",
+                    "on-secondary-fixed": "#1a1c1c",
+                    "inverse-primary": "#456800",
+                    "primary-container": "#aff833"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-page": "64px",
+                    "base": "8px",
+                    "stack-sm": "12px",
+                    "stack-lg": "64px",
+                    "stack-md": "32px",
+                    "section-gap": "160px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter"],
+                    "label-bold": ["Inter"],
+                    "display-xl": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["32px", {"lineHeight": "1.1em", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+                    "label-bold": ["12px", {"lineHeight": "1em", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "display-xl": ["80px", {"lineHeight": "0.9em", "letterSpacing": "-0.05em", "fontWeight": "900"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6em", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                    "display-lg": ["64px", {"lineHeight": "1.0em", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                    "body-md": ["16px", {"lineHeight": "1.5em", "letterSpacing": "0", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0B0B0B;
+            color: #E5E2E1;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .neon-glow {
+            box-shadow: 0 0 40px -10px rgba(182, 255, 59, 0.3);
+        }
+    </style>
+</head>
+<body class="antialiased">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-[#0B0B0B]/80 backdrop-blur-md border-b border-white/10">
+<nav class="flex justify-between items-center px-10 py-6 w-full max-w-[1920px] mx-auto">
+<div class="text-2xl font-black text-white italic tracking-tighter">FINWISE</div>
+<div class="hidden md:flex items-center gap-10">
+<a class="text-[#B6FF3B] border-b-2 border-[#B6FF3B] pb-1 font-sans uppercase tracking-tight font-black" href="#">Features</a>
+<a class="text-white font-bold uppercase hover:text-[#B6FF3B] transition-all duration-300" href="#">Solutions</a>
+<a class="text-white font-bold uppercase hover:text-[#B6FF3B] transition-all duration-300" href="#">Pricing</a>
+<a class="text-white font-bold uppercase hover:text-[#B6FF3B] transition-all duration-300" href="#">About</a>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-white font-bold uppercase text-xs tracking-widest hover:text-[#B6FF3B] transition-all duration-300">Login</button>
+<button class="bg-[#B6FF3B] text-black px-6 py-2 rounded-full font-black uppercase text-xs tracking-widest scale-95 active:opacity-80 transition-all">Get Started</button>
+</div>
+</nav>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative min-h-screen flex flex-col items-center justify-center pt-24 px-10 overflow-hidden">
+<div class="absolute inset-0 z-0">
+<div class="absolute top-1/4 -left-20 w-96 h-96 bg-[#B6FF3B]/10 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-1/4 -right-20 w-96 h-96 bg-white/5 rounded-full blur-[120px]"></div>
+</div>
+<div class="relative z-10 w-full max-w-[1400px] grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
+<div class="lg:col-span-7">
+<h1 class="font-display-xl text-display-xl uppercase text-white mb-stack-md">
+                    MASTER YOUR <span class="text-[#B6FF3B]">CAPITAL</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mb-stack-lg">
+                    Total transparency over your assets. Navigate the future of personal finance with a high-octane dashboard designed for clarity and dominance.
+                </p>
+<div class="flex gap-stack-sm">
+<button class="bg-[#B6FF3B] text-black px-10 py-5 rounded-full font-black uppercase text-sm tracking-widest neon-glow hover:scale-105 transition-transform">
+                        Open Account
+                    </button>
+<button class="border border-white/20 text-white px-10 py-5 rounded-full font-black uppercase text-sm tracking-widest hover:bg-white/5 transition-colors">
+                        View Demo
+                    </button>
+</div>
+</div>
+<div class="lg:col-span-5 mt-stack-lg lg:mt-0">
+<div class="relative aspect-square rounded-[48px] overflow-hidden glass-card p-2">
+<img alt="FinWise Digital Concept" class="w-full h-full object-cover rounded-[40px] contrast-125" data-alt="Abstract 3D digital visualization of financial data flows, sleek dark glass surfaces with glowing neon green geometric accents, premium editorial tech aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDdOOR5nyZXzicsV6_w15FtrgufJUWWS6iSIvPq63Uv_I2gOD2o15_7-GdscT9SFD5fW53tkQph1BvsqBm6DfAcrFWZvfdHANyk8zBdIhhtQQOyfBK9kOXm7SU-BM_bhiQpW-PX6k9-B4pU8eXPQGtzujIlFuFmHXTgwWDj2Z8ybE0xVMNmUmHqInxrCtddRUXAGhmYNdOJL-875ON92w_vIIgY0KSh4P47J3uByR7n5DcPaSQGiX9VEAHyFh2YVLG6v5MrDghvNfZ"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Value Props -->
+<section class="py-section-gap px-10 bg-white">
+<div class="max-w-[1400px] mx-auto">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-lg">
+<div class="flex flex-col gap-stack-sm">
+<span class="material-symbols-outlined text-black text-4xl" data-icon="bolt">bolt</span>
+<h3 class="font-headline-md text-headline-md text-black uppercase">Simple</h3>
+<p class="font-body-md text-body-md text-black/60">No noise. Only the data you need to make surgical decisions with your wealth.</p>
+</div>
+<div class="flex flex-col gap-stack-sm border-l border-black/10 md:pl-10">
+<span class="material-symbols-outlined text-black text-4xl" data-icon="token">token</span>
+<h3 class="font-headline-md text-headline-md text-black uppercase">Free</h3>
+<p class="font-body-md text-body-md text-black/60">Professional grade financial tools accessible to everyone. No hidden fees, ever.</p>
+</div>
+<div class="flex flex-col gap-stack-sm border-l border-black/10 md:pl-10">
+<span class="material-symbols-outlined text-black text-4xl" data-icon="auto_awesome">auto_awesome</span>
+<h3 class="font-headline-md text-headline-md text-black uppercase">Stylish</h3>
+<p class="font-body-md text-body-md text-black/60">An interface that matches your lifestyle. Editorial design meets fintech performance.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Feature Showcase (Bento Grid) -->
+<section class="py-section-gap px-10 bg-[#0B0B0B]">
+<div class="max-w-[1400px] mx-auto">
+<div class="flex flex-col lg:flex-row justify-between items-end mb-stack-lg gap-6">
+<h2 class="font-display-lg text-display-lg uppercase text-white max-w-2xl">
+                    BUILT FOR <span class="text-[#B6FF3B]">PRECISION</span>
+</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xs uppercase tracking-widest text-right">
+                    Advanced analytics packaged in a minimalist shell.
+                </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Goal Tracking -->
+<div class="md:col-span-5 bg-[#B6FF3B] rounded-[48px] p-12 flex flex-col justify-between min-h-[400px]">
+<div>
+<h3 class="font-headline-md text-headline-md text-black uppercase mb-4">GOAL TRACKING</h3>
+<p class="font-body-md text-body-md text-black/70">Visualize your path to financial freedom with tactile progress indicators.</p>
+</div>
+<div class="mt-stack-lg">
+<div class="h-2 w-full bg-black/10 rounded-full overflow-hidden">
+<div class="h-full bg-black w-3/4"></div>
+</div>
+<div class="flex justify-between mt-4 font-label-bold text-label-bold text-black uppercase">
+<span>$75,000 Saved</span>
+<span>75%</span>
+</div>
+</div>
+</div>
+<!-- Crypto Native -->
+<div class="md:col-span-7 glass-card rounded-[48px] p-12 flex items-center gap-12 overflow-hidden min-h-[400px]">
+<div class="w-1/2">
+<h3 class="font-headline-md text-headline-md text-white uppercase mb-4">CRYPTO NATIVE</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Seamlessly manage digital assets and fiat in a single unified ledger.</p>
+</div>
+<div class="w-1/2">
+<img alt="Digital Assets" class="w-full aspect-square object-cover rounded-[32px] grayscale contrast-125" data-alt="Extreme close-up of a textured metallic surface with light reflecting off sharp edges, dark and moody atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCq0FbfWvwmmhbOl4ITAZ85YYSY2WSIDu5YoRxfjNABzTO_ldQjJhZesqmMdAp1WeiQ-p5RdeULoRk0qexwfAYW7SOtmsYD3ou3Z8jEhXEEd3JGaizewj7iNynKX2rVTj48vOxswXQezkjNknFztUvaRR9TfljPEqkspbrYCKjLisC8VcB8i31LG1Ro7BO6j1xPMp3atdkJBkU6OSPZlz1hmC_KDRwcjkjqwzSkGLBKsvYi7Pu4pEHy-PNKuODCAq_zCE0fZcB4ISbD"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Stats Section -->
+<section class="py-section-gap px-10 border-t border-white/5">
+<div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-stack-lg items-center">
+<h2 class="font-display-lg text-display-lg uppercase text-white">THE NEW STANDARD IN <span class="text-white/20">WEALTH</span></h2>
+<div class="grid grid-cols-2 gap-stack-md">
+<div>
+<div class="font-display-lg text-display-lg text-[#B6FF3B] leading-none">2.4M</div>
+<p class="font-label-bold text-label-bold text-white/50 uppercase mt-4">Active Users</p>
+</div>
+<div>
+<div class="font-display-lg text-display-lg text-white leading-none">$12B</div>
+<p class="font-label-bold text-label-bold text-white/50 uppercase mt-4">Assets Tracked</p>
+</div>
+<div>
+<div class="font-display-lg text-display-lg text-white leading-none">99%</div>
+<p class="font-label-bold text-label-bold text-white/50 uppercase mt-4">Satisfaction</p>
+</div>
+<div>
+<div class="font-display-lg text-display-lg text-[#B6FF3B] leading-none">150+</div>
+<p class="font-label-bold text-label-bold text-white/50 uppercase mt-4">Institutions</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Final CTA -->
+<section class="py-section-gap px-10">
+<div class="max-w-[1400px] mx-auto bg-white rounded-[64px] p-20 text-center flex flex-col items-center">
+<h2 class="font-display-xl text-display-xl text-black uppercase mb-stack-md">Ready to Lead?</h2>
+<p class="font-body-lg text-body-lg text-black/60 max-w-2xl mb-stack-lg">
+                Join the ranks of the financially liberated. FinWise is more than an app; it's your personal financial architect.
+            </p>
+<button class="bg-[#B6FF3B] text-black px-16 py-8 rounded-full font-black uppercase text-xl tracking-tighter hover:scale-105 transition-transform">
+                Start for free
+            </button>
+<p class="font-label-bold text-label-bold text-black/40 uppercase mt-8">No credit card required. Instant activation.</p>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full border-t border-white/10 pt-20 pb-10 bg-[#0B0B0B]">
+<div class="flex flex-col items-center px-10 w-full">
+<div class="text-4xl font-black text-white mb-8">FINWISE</div>
+<div class="flex gap-12 mb-12">
+<a class="text-white/50 font-sans uppercase text-xs tracking-widest hover:text-white transition-colors" href="#">Privacy Policy</a>
+<a class="text-white/50 font-sans uppercase text-xs tracking-widest hover:text-white transition-colors" href="#">Terms of Service</a>
+<a class="text-white/50 font-sans uppercase text-xs tracking-widest hover:text-white transition-colors" href="#">Security</a>
+<a class="text-white/50 font-sans uppercase text-xs tracking-widest hover:text-white transition-colors" href="#">Status</a>
+</div>
+<div class="w-full h-px bg-[#B6FF3B]/30 mb-10 max-w-[1400px]"></div>
+<div class="font-sans uppercase text-xs tracking-widest text-white/30">
+            © 2024 FINWISE TECH ARCHIVES. ALL RIGHTS RESERVED.
+        </div>
+</div>
+</footer>
+</body></html>

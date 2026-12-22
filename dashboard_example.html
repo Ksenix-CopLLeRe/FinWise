@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FinWise | Premium Financial Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #131313;
+            color: #e5e2e1;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Prevent body scrolling for single-screen feel */
+        }
+        .glass-card {
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .neon-glow {
+            box-shadow: 0 0 40px -10px rgba(182, 255, 59, 0.3);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0B0B0B; }
+        ::-webkit-scrollbar-thumb { background: #353534; border-radius: 10px; }
+        
+        .main-grid-container {
+            height: calc(100vh - 88px); /* Full height minus header */
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 24px;
+            padding: 24px;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "inverse-primary": "#456800",
+                "on-error-container": "#ffdad6",
+                "on-error": "#690005",
+                "tertiary-fixed": "#e5e2e1",
+                "primary-fixed": "#aff833",
+                "surface-container-highest": "#353534",
+                "surface-dim": "#131313",
+                "secondary-fixed": "#e2e2e2",
+                "tertiary-container": "#e5e2e1",
+                "surface-container": "#201f1f",
+                "on-tertiary-fixed-variant": "#474746",
+                "on-primary": "#223600",
+                "on-secondary-fixed-variant": "#454747",
+                "secondary-fixed-dim": "#c6c6c7",
+                "surface-container-high": "#2a2a2a",
+                "outline-variant": "#424935",
+                "primary": "#ffffff",
+                "primary-container": "#aff833",
+                "background": "#131313",
+                "on-tertiary-fixed": "#1c1b1b",
+                "primary-fixed-dim": "#95da03",
+                "on-primary-container": "#4a6f00",
+                "surface-container-low": "#1c1b1b",
+                "on-secondary-fixed": "#1a1c1c",
+                "on-background": "#e5e2e1",
+                "surface": "#131313",
+                "surface-bright": "#3a3939",
+                "on-surface": "#e5e2e1",
+                "tertiary-fixed-dim": "#c8c6c5",
+                "on-tertiary": "#313030",
+                "on-surface-variant": "#c2caaf",
+                "on-secondary": "#2f3131",
+                "tertiary": "#ffffff",
+                "surface-container-lowest": "#0e0e0e",
+                "surface-tint": "#95da03",
+                "secondary-container": "#454747",
+                "inverse-surface": "#e5e2e1",
+                "inverse-on-surface": "#313030",
+                "on-secondary-container": "#b4b5b5",
+                "on-primary-fixed-variant": "#334f00",
+                "secondary": "#c6c6c7",
+                "outline": "#8c947b",
+                "error": "#ffb4ab",
+                "on-primary-fixed": "#121f00",
+                "on-tertiary-container": "#656464",
+                "error-container": "#93000a",
+                "surface-variant": "#353534"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "base": "8px",
+                "stack-sm": "12px",
+                "stack-md": "32px",
+                "margin-page": "64px",
+                "section-gap": "160px",
+                "stack-lg": "64px",
+                "gutter": "24px"
+            },
+            "fontFamily": {
+                "headline-md": ["Inter"],
+                "display-lg": ["Inter"],
+                "label-bold": ["Inter"],
+                "body-md": ["Inter"],
+                "body-lg": ["Inter"],
+                "display-xl": ["Inter"]
+            },
+            "fontSize": {
+                "headline-md": ["32px", {"lineHeight": "1.1em", "letterSpacing": "-0.03em", "fontWeight": "700"}],
+                "display-lg": ["64px", {"lineHeight": "1.0em", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                "label-bold": ["12px", {"lineHeight": "1em", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                "body-md": ["16px", {"lineHeight": "1.5em", "letterSpacing": "0", "fontWeight": "400"}],
+                "body-lg": ["18px", {"lineHeight": "1.6em", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                "display-xl": ["80px", {"lineHeight": "0.9em", "letterSpacing": "-0.05em", "fontWeight": "900"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-surface-dim selection:bg-[#B6FF3B] selection:text-black min-h-screen">
+<!-- SIDE NAVIGATION -->
+<nav class="fixed left-0 top-0 h-full flex flex-col py-8 bg-zinc-950 dark:bg-[#0B0B0B] w-72 border-r border-white/10 z-50">
+<div class="px-8 mb-12">
+<span class="text-3xl font-black italic tracking-tighter text-white uppercase">FinWise</span>
+<p class="font-sans tracking-tight font-bold uppercase text-[12px] text-[#B6FF3B] mt-1">Elite Member</p>
+</div>
+<div class="flex-1 space-y-2">
+<a class="flex items-center text-[#B6FF3B] bg-white/5 rounded-r-full py-3 px-8 border-l-4 border-[#B6FF3B] transition-all duration-300 active:scale-[0.97]" href="#">
+<span class="material-symbols-outlined mr-4">dashboard</span>
+<span class="font-sans tracking-tight font-bold uppercase text-[12px]">Dashboard</span>
+</a>
+<a class="flex items-center text-zinc-500 py-3 px-8 hover:text-white hover:bg-white/5 transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-4">receipt_long</span>
+<span class="font-sans tracking-tight font-bold uppercase text-[12px]">Transactions</span>
+</a>
+<a class="flex items-center text-zinc-500 py-3 px-8 hover:text-white hover:bg-white/5 transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-4">account_balance</span>
+<span class="font-sans tracking-tight font-bold uppercase text-[12px]">Accounts</span>
+</a>
+<a class="flex items-center text-zinc-500 py-3 px-8 hover:text-white hover:bg-white/5 transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-4">category</span>
+<span class="font-sans tracking-tight font-bold uppercase text-[12px]">Categories</span>
+</a>
+<a class="flex items-center text-zinc-500 py-3 px-8 hover:text-white hover:bg-white/5 transition-all duration-300" href="#">
+<span class="material-symbols-outlined mr-4">flag</span>
+<span class="font-sans tracking-tight font-bold uppercase text-[12px]">Goals</span>
+</a>
+</div>
+<div class="px-8 pt-8 border-t border-white/10">
+<div class="flex items-center mb-8">
+<img alt="Alex Vance" class="w-10 h-10 rounded-full object-cover mr-3 border border-white/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6VM3RXCITxJYZ_hpVoFKcMayH8R2H1px_oYOC4_l9Omd6WIaUJbVJiJNyo55vtDYE-w5gMobP-tNzX2yksF-ZdSuFp-8v81zaZdRz0IQZSGlkVDfrjOpu7X8FfBHDNNguwRvaVBQalrig1eg6mNUrZjgvW4mbgc13VSAgK3T6teXw6zuvYgTExgD2g6e-XkJvmUTBCL6Rymq_czp93M9OrmdOWSXWxhb1Xp8uQXrog5O0V0Cdvhfd9KiRi9Us7VJaQSM6AntI1fZl"/>
+<div>
+<p class="text-white font-bold text-sm">Alex Vance</p>
+<p class="text-zinc-500 text-xs">Platinum Tier</p>
+</div>
+</div>
+<a class="flex items-center text-zinc-500 hover:text-[#B6FF3B] transition-colors" href="#">
+<span class="material-symbols-outlined mr-4">logout</span>
+<span class="font-sans tracking-tight font-bold uppercase text-[12px]">Sign Out</span>
+</a>
+</div>
+</nav>
+<!-- TOP APP BAR -->
+<header class="sticky top-0 z-40 flex justify-between items-center px-10 py-6 w-full ml-72 max-w-[calc(100%-18rem)] bg-zinc-950/80 dark:bg-[#0B0B0B]/80 backdrop-blur-[20px] border-b border-white/10">
+<div class="relative w-96 group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 group-focus-within:text-[#B6FF3B]">search</span>
+<input class="w-full bg-white/5 border border-white/10 rounded-full py-2.5 pl-12 pr-6 text-sm focus:ring-1 focus:ring-[#B6FF3B] focus:outline-none focus:border-[#B6FF3B] transition-all" placeholder="Search analytics..." type="text"/>
+</div>
+<div class="flex items-center gap-6">
+<button class="text-zinc-400 hover:text-[#B6FF3B] transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 w-2 h-2 bg-[#B6FF3B] rounded-full border-2 border-[#0B0B0B]"></span>
+</button>
+<button class="text-zinc-400 hover:text-[#B6FF3B] transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="bg-[#B6FF3B] text-black px-6 py-2.5 rounded-full font-bold text-sm flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+            New Transaction
+        </button>
+</div>
+</header>
+<!-- MAIN CONTENT -->
+<main class="ml-72 h-[calc(100vh-88px)] overflow-hidden">
+<div class="main-grid-container">
+<!-- ROW 1 & 2: MAIN BALANCE -->
+<div class="col-span-9 row-span-4 bg-white rounded-[32px] p-8 text-black flex flex-col justify-between relative overflow-hidden">
+<div class="relative z-10">
+<p class="font-label-bold text-[10px] text-zinc-500 uppercase mb-2">Current Liquid Assets</p>
+<h1 class="text-6xl font-black tracking-tighter">$142,850.42</h1>
+<div class="flex items-center gap-3 mt-4">
+<span class="bg-[#B6FF3B] text-black px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_up</span> +12.4%
+                    </span>
+<span class="text-zinc-500 text-xs font-medium">vs last month</span>
+</div>
+</div>
+<div class="relative z-10 flex gap-8">
+<div>
+<p class="text-zinc-400 text-[10px] font-bold uppercase mb-1">Monthly Income</p>
+<p class="text-xl font-black">+$18,200</p>
+</div>
+<div>
+<p class="text-zinc-400 text-[10px] font-bold uppercase mb-1">Monthly Spending</p>
+<p class="text-xl font-black">-$4,120</p>
+</div>
+</div>
+<div class="absolute right-0 bottom-0 w-1/2 h-full opacity-10 pointer-events-none">
+<img alt="Abstract fluid waves" class="w-full h-full object-cover grayscale invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAP6ArZ-CapdyWxMQ3hBpxKpxSnlQBAf6-9jvkojDJUnVaZ0cskQ1h9Dy8T-Arr6uhPM7Kf5b1a2ZSDCT1tS4uQMOTWY7Tq8rzoreQJ0njJ02M5uDPuXNVuXga1YhrLhwwYPkbw3Ao0WdOztSOWbzd8vbAt4aIF8ReMP47q-HjlJwlUNP-DmkHByYkO1rLGVDC8BC6PVimpks1pTXcZ-Dvh2GXKkJlPJIondIrtshmffcyi8zdGEVH1lwy043l2pSHCDxLmn8kcBkOG"/>
+</div>
+</div>
+<!-- ROW 1-4 (Right Column): CATEGORY BREAKDOWN -->
+<div class="col-span-3 row-span-4 bg-surface-container-high rounded-[32px] p-6 border border-white/5 flex flex-col items-center justify-center">
+<h3 class="text-white font-bold text-sm mb-4 w-full text-left">Category Breakdown</h3>
+<div class="relative w-32 h-32 mb-6">
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 36 36">
+<path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#222" stroke-width="3"></path>
+<path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#B6FF3B" stroke-dasharray="70, 100" stroke-width="3"></path>
+<path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#fff" stroke-dasharray="20, 100" stroke-dashoffset="-70" stroke-width="3"></path>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-zinc-500 text-[8px] uppercase font-black">Total</span>
+<span class="text-white font-black text-xl">$4.1k</span>
+</div>
+</div>
+<div class="w-full space-y-2">
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-[#B6FF3B]"></div>
+<span class="text-white">Technology</span>
+</div>
+<span class="text-zinc-400 font-bold">70%</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<div class="flex items-center gap-2">
+<div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+<span class="text-white">Lifestyle</span>
+</div>
+<span class="text-zinc-400 font-bold">20%</span>
+</div>
+</div>
+</div>
+<!-- ROW 5-10: TRANSACTION HISTORY -->
+<div class="col-span-12 row-span-4 bg-white rounded-[40px] p-8 text-black flex flex-col">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h2 class="text-2xl font-bold tracking-tight">Transaction History</h2>
+<p class="text-zinc-500 text-xs font-medium">Activity across 5 financial pillars.</p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 rounded-full border border-zinc-200 font-bold text-[10px] uppercase tracking-widest hover:bg-zinc-50 transition-colors">Filter</button>
+<button class="px-4 py-2 rounded-full border border-zinc-200 font-bold text-[10px] uppercase tracking-widest hover:bg-zinc-50 transition-colors">Export</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+<table class="w-full text-left">
+<thead>
+<tr class="border-b border-zinc-100">
+<th class="pb-4 font-bold uppercase text-[9px] tracking-widest text-zinc-400">Date</th>
+<th class="pb-4 font-bold uppercase text-[9px] tracking-widest text-zinc-400">Entity</th>
+<th class="pb-4 font-bold uppercase text-[9px] tracking-widest text-zinc-400">Category</th>
+<th class="pb-4 font-bold uppercase text-[9px] tracking-widest text-zinc-400 text-right">Amount</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-zinc-50">
+<tr class="group hover:bg-zinc-50 transition-colors">
+<td class="py-4 text-zinc-500 text-xs">Oct 24</td>
+<td class="py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+</div>
+<span class="font-bold text-sm">Apple Store</span>
+</div>
+</td>
+<td class="py-4">
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded-full text-[9px] font-black uppercase">Tech</span>
+</td>
+<td class="py-4 text-right font-black text-sm">-$3,499.00</td>
+</tr>
+<tr class="group hover:bg-zinc-50 transition-colors">
+<td class="py-4 text-zinc-500 text-xs">Oct 23</td>
+<td class="py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[16px]">work</span>
+</div>
+<span class="font-bold text-sm">Stripe Payout</span>
+</div>
+</td>
+<td class="py-4">
+<span class="bg-[#B6FF3B]/20 text-inverse-primary px-2 py-0.5 rounded-full text-[9px] font-black uppercase">Income</span>
+</td>
+<td class="py-4 text-right font-black text-sm text-[#456800]">+$12,450.00</td>
+</tr>
+<tr class="group hover:bg-zinc-50 transition-colors">
+<td class="py-4 text-zinc-500 text-xs">Oct 22</td>
+<td class="py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-zinc-900 flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[16px]">restaurant</span>
+</div>
+<span class="font-bold text-sm">Nobu Malibu</span>
+</div>
+</td>
+<td class="py-4">
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded-full text-[9px] font-black uppercase">Life</span>
+</td>
+<td class="py-4 text-right font-black text-sm">-$842.20</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- ROW 9 & 10: LINKED ACCOUNTS & GOALS (Side-by-side) -->
+<div class="col-span-6 row-span-2 bg-zinc-950 rounded-[32px] p-6 border border-white/10 flex flex-col">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-white font-bold uppercase text-[10px] tracking-widest">Linked Accounts</h3>
+<button class="text-zinc-500 hover:text-white"><span class="material-symbols-outlined text-sm">add</span></button>
+</div>
+<div class="space-y-3 flex-1 overflow-y-auto">
+<div class="flex justify-between items-center p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer group">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center">
+<span class="material-symbols-outlined text-zinc-500 text-sm">account_balance</span>
+</div>
+<div>
+<p class="text-white font-bold text-xs">Chase Private</p>
+<p class="text-zinc-500 text-[10px]">...8842</p>
+</div>
+</div>
+<p class="text-white font-black text-sm group-hover:text-[#B6FF3B]">$84,120</p>
+</div>
+</div>
+</div>
+<div class="col-span-6 row-span-2 bg-surface-container-high rounded-[32px] p-6 border border-white/5 flex flex-col">
+<div class="flex justify-between items-center mb-4">
+<h2 class="font-bold text-white text-sm">Financial Goals</h2>
+<button class="text-[#B6FF3B] text-[9px] font-bold uppercase tracking-widest">View All</button>
+</div>
+<div class="space-y-4">
+<div>
+<div class="flex justify-between items-end mb-1">
+<p class="text-white font-bold text-xs">Porsche 911 GT3</p>
+<p class="text-[#B6FF3B] font-black text-xs">$165k <span class="text-zinc-500 text-[9px] font-normal">/ $210k</span></p>
+</div>
+<div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden">
+<div class="h-full bg-[#B6FF3B] rounded-full neon-glow" style="width: 78%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FLOATING ACTION BUTTON -->
+<div class="fixed bottom-8 right-8 z-50">
+<button class="w-14 h-14 bg-[#B6FF3B] text-black rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-90 transition-all group">
+<span class="material-symbols-outlined text-2xl font-bold">add</span>
+</button>
+</div>
+</body></html>
